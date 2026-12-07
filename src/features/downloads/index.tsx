@@ -1,0 +1,52 @@
+import { AndroidLogoIcon, AppleLogoIcon, ArrowDownIcon } from "@phosphor-icons/react/ssr";
+
+import { PageShell } from "@/components/layout/page-shell";
+import { ActionAnchor } from "@/components/ui/action-link";
+
+import { ReleaseHistory } from "@/features/downloads/components/release-history";
+import { ReleaseSummary } from "@/features/downloads/components/release-summary";
+
+import { externalRoutes, redirectRoutes } from "@/config/routes";
+
+export default function Downloads() {
+  return (
+    <PageShell className="pt-10 pb-24 md:pt-16">
+      <header className="grid gap-8 border-b border-border pb-12 lg:grid-cols-[1fr_0.85fr] lg:items-end lg:gap-16">
+        <div>
+          <p className="mb-4 text-xs font-semibold tracking-widest text-primary uppercase">
+            Free &amp; open source
+          </p>
+          <h1 className="text-[clamp(42px,6vw,76px)] leading-none font-[680] tracking-tighter">
+            Downloads<span className="text-primary">.</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
+            Take your words with you. Get the latest version of Aftertone or explore the complete
+            release history below.
+          </p>
+          <ReleaseSummary />
+        </div>
+        <div>
+          <div className="flex flex-wrap gap-3">
+            <ActionAnchor href={redirectRoutes.android} size="large">
+              <AndroidLogoIcon size={25} weight="fill" /> Android <ArrowDownIcon size={18} />
+            </ActionAnchor>
+            <ActionAnchor href={redirectRoutes.ios} variant="outline" size="large">
+              <AppleLogoIcon size={25} weight="fill" /> iOS <ArrowDownIcon size={18} />
+            </ActionAnchor>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            Android: install the APK directly. iOS: unsigned IPA for sideloading with{" "}
+            <a
+              className="text-primary underline underline-offset-3"
+              href={externalRoutes.sidestore}
+            >
+              SideStore
+            </a>
+            . Signing and periodic refresh are required.
+          </p>
+        </div>
+      </header>
+      <ReleaseHistory />
+    </PageShell>
+  );
+}

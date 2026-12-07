@@ -1,0 +1,25 @@
+export const site = {
+  name: "Aftertone",
+  shortName: "Aftertone",
+  title: "Aftertone | Find your words in music.",
+  url: "https://aftertone.marinhedes.com",
+  description:
+    "Discover songs, save meaningful lyrics and create shareable lyric cards. An open-source app for Android and iOS.",
+  language: "en",
+  locale: "en_US",
+  themeColor: "#101113",
+  backgroundColor: "#101113",
+  appleWebApp: false,
+  manifestName: "Aftertone",
+  manifestDisplay: "browser",
+  vectorIcon: "/icons/favicon.svg",
+  theme: { defaultTheme: "dark", storageKey: "aftertone-theme" },
+  socialImage: {
+    url: "/images/og-image.png",
+    width: 1280,
+    height: 640,
+    alt: "Aftertone — Find your words in music.",
+  },
+  tagline: "Find your words in music.",
+  repository: "https://github.com/SincerelyFaust/aftertone",
+} as const;

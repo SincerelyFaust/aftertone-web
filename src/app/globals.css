@@ -1,0 +1,147 @@
+@import "tailwindcss";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-surface-section: var(--surface-section);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-feature: var(--surface-feature);
+  --color-surface-border: var(--surface-border);
+  --color-brand-lime: var(--brand-lime);
+  --color-brand-ink: var(--brand-ink);
+  --color-skeleton: var(--skeleton);
+  --animate-loading-pulse: loading-pulse 1700ms ease-in-out infinite;
+  --font-sans: Inter, Arial, Helvetica, sans-serif;
+
+  @keyframes loading-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+  --background: #f8f9f4;
+  --foreground: #101113;
+  --primary: #456410;
+  --primary-foreground: #fff;
+  --secondary: #e4f6c5;
+  --secondary-foreground: #253709;
+  --muted: #edf0e8;
+  --muted-foreground: #5b6156;
+  --accent: #e4f6c5;
+  --accent-foreground: #253709;
+  --border: #d7ddcf;
+  --input: #c9d0c0;
+  --ring: #456410;
+  --destructive: #a23d3d;
+  --card: #fff;
+  --card-foreground: #101113;
+  --surface-section: #eff2e9;
+  --surface-panel: #e9eee1;
+  --surface-inset: #e2e8d8;
+  --surface-feature: #d8e6bf;
+  --skeleton: #e2e8d8;
+  --surface-border: #cdd7c1;
+  --brand-lime: #c5f36b;
+  --brand-ink: #101113;
+  --hero-glow: #d3e6ab;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101113;
+  --foreground: #f3f4ef;
+  --primary: #c5f36b;
+  --primary-foreground: #101113;
+  --secondary: #29351b;
+  --secondary-foreground: #e1f8b8;
+  --muted: #252824;
+  --muted-foreground: #b7bcb1;
+  --accent: #29351b;
+  --accent-foreground: #e1f8b8;
+  --border: #33382e;
+  --input: #434a3c;
+  --ring: #c5f36b;
+  --destructive: #f0a09b;
+  --card: #191b1a;
+  --card-foreground: #f3f4ef;
+  --surface-section: #181b17;
+  --surface-panel: #1e211e;
+  --surface-inset: #161916;
+  --surface-feature: #33382e;
+  --skeleton: #33382e;
+  --surface-border: #3d4435;
+  --hero-glow: #27351b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  ::selection {
+    @apply bg-brand-lime text-brand-ink;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Shared keyboard focus and hidden behavior, including the mobile menu. */
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

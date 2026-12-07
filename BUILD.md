@@ -1,0 +1,57 @@
+# Building and deploying Aftertone Web
+
+Aftertone Web is built with vinext and deployed to [Cloudflare Workers](https://workers.cloudflare.com/). Production deployments are handled by Cloudflare Workers Builds when changes are pushed to `main`.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) and [pnpm](https://pnpm.io/installation), using the versions pinned in `.nvmrc` and `package.json`.
+- Git and a Cloudflare account with access to the Worker and production domain for deployment.
+
+From the repository root:
+
+```bash
+pnpm install --no-frozen-lockfile
+```
+
+The supplied lockfile contains only package-manager dependencies. Commit the complete `pnpm-lock.yaml` after installing the application dependencies; subsequent installs can use `pnpm install --frozen-lockfile`. Review any blocked dependency build scripts before approving them with `pnpm approve-builds`.
+
+## Build
+
+Run the quality checks, build and preview the production website:
+
+```bash
+pnpm check
+pnpm build
+pnpm start
+```
+
+Review any errors before deploying. The quality checks cover linting, TypeScript, formatting and unused code. They can also be run together with the production build using `pnpm check:build`.
+
+## Deploy with Cloudflare Workers Builds
+
+Connect this repository to Cloudflare Workers Builds and use the following settings:
+
+| Setting           | Value                                         |
+| ----------------- | --------------------------------------------- |
+| Worker name       | `aftertone-web`                               |
+| Production branch | `main`                                        |
+| Build command     | Leave empty                                   |
+| Deploy command    | `pnpm run deploy`                             |
+| Preview command   | `pnpm exec vinext-cloudflare previews deploy` |
+| `NODE_VERSION`    | `26.13.0`                                     |
+| `PNPM_VERSION`    | `12.26.0`                                     |
+
+The deploy command builds the application before deploying it, so a separate build command is not needed. Run `pnpm check` locally before pushing; Cloudflare reports build and deployment results but does not run these separate quality checks by default.
+
+Worker configuration is in [`cloudflare.config.ts`](cloudflare.config.ts). The production domain is [aftertone.marinhedes.com](https://aftertone.marinhedes.com), configured in both the Worker configuration and [`src/config/site.ts`](src/config/site.ts). Redirects are configured in [`next.config.ts`](next.config.ts).
+
+## Deploy manually
+
+For a local deployment, authenticate with Cloudflare and run:
+
+```bash
+pnpm exec cf auth login
+pnpm deploy
+```
+
+Verify the deployed website, including redirects, image loading, download statistics and the release history at `/download`.
