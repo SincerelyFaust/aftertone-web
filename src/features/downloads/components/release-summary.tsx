@@ -1,6 +1,6 @@
 "use client";
 
-import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
+import { ActivityIndicator } from "@/components/ui/activity-indicator";
 
 import { useReleaseHistory } from "@/features/downloads/hooks/useReleaseHistory";
 
@@ -18,9 +18,7 @@ export function ReleaseSummary() {
     <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
       <div className="flex items-center gap-1">
         {downloads === undefined ? (
-          <Skeleton label="Loading total app downloads" className="w-6">
-            <SkeletonBlock />
-          </Skeleton>
+          <ActivityIndicator className="size-4" label="Loading total app downloads" />
         ) : (
           <strong className="font-semibold text-primary tabular-nums">
             {numberFormat.format(downloads)}
@@ -31,9 +29,7 @@ export function ReleaseSummary() {
       <span aria-hidden="true">·</span>
       <div className="flex items-center gap-1">
         {releases === undefined ? (
-          <Skeleton label="Loading release count" className="w-5">
-            <SkeletonBlock />
-          </Skeleton>
+          <ActivityIndicator className="size-4" label="Loading release count" />
         ) : (
           <strong className="font-semibold text-primary tabular-nums">
             {numberFormat.format(releases)}
