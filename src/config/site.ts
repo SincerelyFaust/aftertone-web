@@ -13,7 +13,7 @@ export const site = {
   manifestName: "Aftertone",
   manifestDisplay: "browser",
   vectorIcon: "/icons/favicon.svg",
-  theme: { defaultTheme: "dark", storageKey: "aftertone-theme" },
+  theme: { defaultTheme: "system", storageKey: "aftertone-theme" },
   socialImage: {
     url: "/images/og-image.png",
     width: 1280,
