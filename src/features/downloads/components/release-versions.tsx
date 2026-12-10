@@ -78,39 +78,42 @@ export function ReleaseVersions({ releases, latestReleaseId }: ReleaseVersionsPr
       aria-label="Release versions"
       className="sticky top-0 z-10 w-full min-w-0 self-start border-b border-border bg-background py-3 lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto lg:border-b-0 lg:py-0"
     >
-      <p className="mb-2 px-2 text-xs font-semibold tracking-widest text-muted-foreground uppercase lg:mb-3">
-        Versions
-      </p>
-      <ul className="flex gap-1 overflow-x-auto p-1 lg:flex-col lg:overflow-x-visible">
+      <p className="mb-2 px-2 text-xs font-medium text-muted-foreground lg:mb-3">Versions</p>
+      <ul className="flex gap-3 overflow-x-auto p-1 lg:flex-col lg:gap-0 lg:overflow-x-visible">
         {releases.map((release) => (
-          <li key={release.id} className="min-w-0 shrink-0 lg:shrink">
+          <li
+            key={release.id}
+            className="relative min-w-0 shrink-0 lg:shrink lg:before:pointer-events-none lg:before:absolute lg:before:top-4.5 lg:before:left-3 lg:before:h-full lg:before:w-px lg:before:bg-border lg:last:before:hidden"
+          >
             <a
               href={`#release-${release.id}`}
               aria-current={currentId === release.id ? "location" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:py-2.5 lg:wrap-anywhere lg:whitespace-normal",
+                "relative flex items-center gap-3 rounded-sm px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:items-start lg:wrap-anywhere lg:whitespace-normal",
                 currentId === release.id
-                  ? "bg-secondary text-secondary-foreground"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  ? "text-primary"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  currentId === release.id ? "bg-primary" : "bg-border",
+                  "relative size-2 shrink-0 rounded-full border lg:mt-1.5",
+                  currentId === release.id
+                    ? "border-primary bg-primary"
+                    : "border-muted-foreground/50 bg-background",
                 )}
               />
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-semibold">{release.tag}</span>
                   {release.id === latestReleaseId && (
-                    <span className="text-[11px] font-semibold text-primary">Latest</span>
+                    <span className="text-[11px] font-medium text-primary">Latest</span>
                   )}
                 </span>
                 <time
                   dateTime={release.publishedAt}
-                  className="mt-1 hidden text-xs font-normal text-muted-foreground lg:block"
+                  className="mt-0.5 hidden text-xs font-normal text-muted-foreground lg:block"
                 >
                   {dateFormat.format(new Date(release.publishedAt))}
                 </time>

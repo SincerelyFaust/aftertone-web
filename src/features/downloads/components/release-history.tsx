@@ -37,11 +37,18 @@ function ReleaseHistorySkeleton() {
   return (
     <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
       <div className="border-b border-border py-3 lg:border-b-0 lg:py-0">
-        <p className="mb-2 px-2 text-xs font-semibold tracking-widest text-muted-foreground uppercase lg:mb-3">
-          Versions
-        </p>
+        <p className="mb-2 px-2 text-xs font-medium text-muted-foreground lg:mb-3">Versions</p>
         <Skeleton className="p-1" label="Loading versions">
-          <SkeletonBlock className="h-9 w-24 rounded-lg lg:h-14 lg:w-full" />
+          <div className="flex items-center gap-3 px-2 py-2 lg:items-start">
+            <SkeletonBlock className="size-2 shrink-0 rounded-full lg:mt-1.5" />
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2">
+                <SkeletonBlock className="h-4 w-12" />
+                <SkeletonBlock className="h-3 w-9" />
+              </div>
+              <SkeletonBlock className="hidden h-3 w-20 lg:block" />
+            </div>
+          </div>
         </Skeleton>
       </div>
       <div className="min-w-0 lg:border-l lg:border-border lg:pl-10">
