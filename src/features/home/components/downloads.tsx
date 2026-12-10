@@ -2,12 +2,10 @@ import type { ReactNode } from "react";
 
 import Link from "next/link";
 
-import {
-  AndroidLogoIcon,
-  AppleLogoIcon,
-  ArrowDownIcon,
-  ArrowRightIcon,
-} from "@phosphor-icons/react/ssr";
+import { AndroidLogoIcon } from "@phosphor-icons/react/dist/ssr/AndroidLogo";
+import { AppleLogoIcon } from "@phosphor-icons/react/dist/ssr/AppleLogo";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr/ArrowDown";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 
 import { PageShell } from "@/components/layout/page-shell";
 import { ActionAnchor } from "@/components/ui/action-link";

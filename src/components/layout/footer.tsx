@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { GithubLogoIcon } from "@phosphor-icons/react/ssr";
+import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { PageShell } from "@/components/layout/page-shell";

@@ -1,4 +1,5 @@
-import { ArrowRightIcon, QuotesIcon } from "@phosphor-icons/react/ssr";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { QuotesIcon } from "@phosphor-icons/react/dist/ssr/Quotes";
 
 import { PageShell } from "@/components/layout/page-shell";
 import { ActionLink } from "@/components/ui/action-link";

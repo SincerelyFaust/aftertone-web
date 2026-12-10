@@ -1,4 +1,6 @@
-import { ArrowUpRightIcon, CodeIcon, LockSimpleIcon } from "@phosphor-icons/react/ssr";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { CodeIcon } from "@phosphor-icons/react/dist/ssr/Code";
+import { LockSimpleIcon } from "@phosphor-icons/react/dist/ssr/LockSimple";
 
 import { PageShell } from "@/components/layout/page-shell";
 import { AppImage } from "@/components/ui/app-image";

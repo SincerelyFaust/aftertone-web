@@ -27,6 +27,8 @@ pnpm dev
 
 The Node.js and pnpm versions are pinned in [`.nvmrc`](.nvmrc) and [`package.json`](package.json). Open [http://localhost:3001](http://localhost:3001).
 
+`pnpm dev` runs vinext on Node.js for everyday development, without the local Cloudflare Worker runtime. Use `pnpm dev:cloudflare` instead when testing Worker-specific behavior or Cloudflare image optimization. Both commands use port 3001; stop one before starting the other. Production builds, previews and deployments still use `vite.config.ts`.
+
 See [BUILD.md](BUILD.md) for building and deploying.
 
 ## Contributing

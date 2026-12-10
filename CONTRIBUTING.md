@@ -17,6 +17,8 @@ pnpm install --no-frozen-lockfile
 pnpm dev
 ```
 
+Use `pnpm dev:cloudflare` instead of `pnpm dev` to test the local Worker runtime and Cloudflare image optimization.
+
 Run the relevant checks before submitting changes:
 
 ```bash

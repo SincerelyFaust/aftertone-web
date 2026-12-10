@@ -1,4 +1,6 @@
-import { AndroidLogoIcon, AppleLogoIcon, ArrowDownIcon } from "@phosphor-icons/react/ssr";
+import { AndroidLogoIcon } from "@phosphor-icons/react/dist/ssr/AndroidLogo";
+import { AppleLogoIcon } from "@phosphor-icons/react/dist/ssr/AppleLogo";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr/ArrowDown";
 
 import { PageShell } from "@/components/layout/page-shell";
 import { ActionAnchor } from "@/components/ui/action-link";

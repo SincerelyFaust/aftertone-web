@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 
-import { ArrowDownIcon, ListIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
+import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { PageShell, pageShellClassName } from "@/components/layout/page-shell";

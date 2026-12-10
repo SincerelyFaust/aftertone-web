@@ -2,13 +2,11 @@
 
 import { useEffect, useMemo, useRef } from "react";
 
-import {
-  AndroidLogoIcon,
-  AppleLogoIcon,
-  ArrowClockwiseIcon,
-  ArrowDownIcon,
-  FileIcon,
-} from "@phosphor-icons/react";
+import { AndroidLogoIcon } from "@phosphor-icons/react/dist/csr/AndroidLogo";
+import { AppleLogoIcon } from "@phosphor-icons/react/dist/csr/AppleLogo";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 
 import { ActionAnchor } from "@/components/ui/action-link";
 import { ActivityIndicator } from "@/components/ui/activity-indicator";

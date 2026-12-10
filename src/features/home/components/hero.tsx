@@ -1,12 +1,10 @@
 import Link from "next/link";
 
-import {
-  AndroidLogoIcon,
-  ArrowRightIcon,
-  BookmarkSimpleIcon,
-  MusicNotesIcon,
-  ShareNetworkIcon,
-} from "@phosphor-icons/react/ssr";
+import { AndroidLogoIcon } from "@phosphor-icons/react/dist/ssr/AndroidLogo";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { BookmarkSimpleIcon } from "@phosphor-icons/react/dist/ssr/BookmarkSimple";
+import { MusicNotesIcon } from "@phosphor-icons/react/dist/ssr/MusicNotes";
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/ssr/ShareNetwork";
 
 import { PageShell } from "@/components/layout/page-shell";
 import { ActionAnchor } from "@/components/ui/action-link";
