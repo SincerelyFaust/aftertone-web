@@ -50,7 +50,7 @@ export function PlatformDownloadCount({ platform }: PlatformDownloadCountProps) 
   const count = counts?.[platform];
 
   return (
-    <span className="mt-2.75 inline-flex items-center gap-1 text-xs/normal font-semibold text-primary tabular-nums">
+    <span className="mt-2.75 flex items-center gap-1 text-xs/normal font-semibold text-primary tabular-nums">
       {isPending ? (
         <ActivityIndicator className="size-4" label={`Loading ${platform} download count`} />
       ) : (
