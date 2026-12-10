@@ -35,46 +35,53 @@ function formatSize(bytes: number): string {
 
 function ReleaseHistorySkeleton() {
   return (
-    <div className="mt-7 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-8">
-      <div className="border-b border-border py-3 lg:border-b-0 lg:py-0 lg:pr-2">
-        <p className="mb-2 px-1 text-xs font-semibold tracking-widest text-muted-foreground uppercase lg:mb-4">
+    <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <div className="border-b border-border py-3 lg:border-b-0 lg:py-0">
+        <p className="mb-2 px-2 text-xs font-semibold tracking-widest text-muted-foreground uppercase lg:mb-3">
           Versions
         </p>
         <Skeleton className="p-1" label="Loading versions">
-          <SkeletonBlock className="h-10 w-24 lg:w-full" />
+          <SkeletonBlock className="h-9 w-24 rounded-lg lg:h-14 lg:w-full" />
         </Skeleton>
       </div>
-      <div className="min-w-0 lg:border-l lg:border-border lg:pl-8">
+      <div className="min-w-0 lg:border-l lg:border-border lg:pl-10">
         <Skeleton label="Loading release details">
-          <div className="space-y-3">
-            <SkeletonBlock className="w-36" />
-            <SkeletonBlock className="h-9 w-64 max-w-full sm:h-10" />
+          <div className="flex items-center gap-3">
+            <SkeletonBlock className="h-4 w-28" />
+            <SkeletonBlock className="h-4 w-16" />
           </div>
-          <div className="mt-7 max-w-3xl space-y-3">
+          <SkeletonBlock className="mt-3 h-9 w-64 max-w-full sm:h-10" />
+          <div className="mt-6 max-w-3xl space-y-3">
             <SkeletonBlock className="w-11/12" />
             <SkeletonBlock className="w-3/4" />
-            <SkeletonBlock className="h-5 w-48 max-w-full" />
+            <SkeletonBlock className="mt-5 h-5 w-48 max-w-full" />
             <SkeletonBlock className="w-4/5" />
           </div>
         </Skeleton>
-        <h3 className="mt-9 mb-3 text-lg font-semibold">Downloads</h3>
-        <div className="rounded-xl border border-border bg-surface-section">
+        <h4 className="mt-8 mb-3 text-lg font-semibold tracking-tight">Release files</h4>
+        <div className="rounded-2xl border border-surface-border bg-surface-section">
           <Skeleton label="Loading release files">
             {Array.from({ length: 2 }, (_, index) => (
               <div
                 key={index}
-                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-3 py-4 last:border-b-0 sm:flex sm:gap-4 sm:px-5"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border p-3 last:border-b-0 sm:flex sm:gap-4 sm:p-4"
               >
                 <SkeletonBlock className="size-11 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1 space-y-2">
-                  <SkeletonBlock className="h-4 w-36 max-w-full" />
-                  <SkeletonBlock className="h-3 w-24 max-w-full" />
+                  <SkeletonBlock className="h-4 w-48 max-w-full" />
+                  <SkeletonBlock className="h-3 w-28 max-w-full" />
                 </div>
-                <SkeletonBlock className="col-start-2 h-8 w-24 justify-self-start sm:ml-auto" />
+                <SkeletonBlock className="col-start-2 h-10.5 w-28 justify-self-start rounded-full sm:ml-auto" />
               </div>
             ))}
           </Skeleton>
         </div>
+        <Skeleton className="mt-4" label="Loading source archives">
+          <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <SkeletonBlock className="h-4 w-24" />
+            <SkeletonBlock className="h-4 w-28" />
+          </div>
+        </Skeleton>
       </div>
     </div>
   );
@@ -84,21 +91,31 @@ type ReleaseAssetRowProps = { asset: ReleaseAsset };
 
 function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
   const name = asset.name.toLowerCase();
-  const Icon = name.endsWith(".apk")
-    ? AndroidLogoIcon
-    : name.endsWith(".ipa")
-      ? AppleLogoIcon
-      : FileIcon;
+  const android = name.endsWith(".apk");
+  const ios = name.endsWith(".ipa");
+  const platform = android ? "Android" : ios ? "iOS" : null;
+  const Icon = android ? AndroidLogoIcon : ios ? AppleLogoIcon : FileIcon;
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-3 py-4 last:border-b-0 sm:flex sm:gap-4 sm:px-5">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border p-3 last:border-b-0 sm:flex sm:gap-4 sm:p-4">
       <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-panel text-primary">
         <Icon size={25} aria-hidden="true" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-medium wrap-anywhere">{asset.name}</p>
+        <p className="text-base font-semibold tracking-tight wrap-anywhere">
+          {platform ? (
+            <>
+              {platform} <span className="font-normal text-muted-foreground">{asset.name}</span>
+            </>
+          ) : (
+            asset.name
+          )}
+        </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          {formatSize(asset.size)} · {numberFormat.format(asset.downloadCount)}{" "}
-          {asset.downloadCount === 1 ? "download" : "downloads"}
+          {formatSize(asset.size)} ·{" "}
+          <span className="font-medium tabular-nums">
+            {numberFormat.format(asset.downloadCount)}{" "}
+            {asset.downloadCount === 1 ? "download" : "downloads"}
+          </span>
         </p>
         {asset.digest && (
           <details className="mt-2 text-xs text-muted-foreground">
@@ -114,7 +131,7 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
         aria-label={`Download ${asset.name}`}
         className="col-start-2 justify-self-start sm:ml-auto"
       >
-        <ArrowDownIcon size={17} /> Download
+        Download <ArrowDownIcon size={17} aria-hidden="true" />
       </ActionAnchor>
     </div>
   );
@@ -131,44 +148,41 @@ function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
   return (
     <article
       id={`release-${release.id}`}
-      className="scroll-mt-32 border-b border-border pb-10 last:border-b-0 lg:scroll-mt-8"
+      className="min-w-0 scroll-mt-32 border-b border-border pb-10 last:border-b-0 last:pb-0 lg:scroll-mt-8"
     >
       {latest && <span id="latest" className="block scroll-mt-32 lg:scroll-mt-8" />}
-      <header className="space-y-3">
-        <p className="text-sm text-muted-foreground">
+      <header>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
           <time dateTime={release.publishedAt}>
             {dateFormat.format(new Date(release.publishedAt))}
           </time>
-          {!release.name.toLowerCase().includes(release.tag.toLowerCase()) && <> · {release.tag}</>}
-        </p>
-        <div className="flex flex-wrap items-center gap-3">
-          <h3 className="text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">
-            {release.name}
-          </h3>
+          {!release.name.toLowerCase().includes(release.tag.toLowerCase()) && (
+            <span className="font-medium">{release.tag}</span>
+          )}
           {latest && (
-            <span className="rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-              Latest
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+              Latest release
             </span>
           )}
-          {release.prerelease && (
-            <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-              Pre-release
-            </span>
-          )}
+          {release.prerelease && <span className="text-xs font-medium">Pre-release</span>}
         </div>
+        <h3 className="mt-3 text-3xl font-semibold tracking-tight wrap-anywhere sm:text-4xl">
+          {release.name}
+        </h3>
       </header>
-      <div className="mt-7 max-w-3xl">
+      <div className="mt-6 max-w-3xl">
         <ReleaseNotes release={release} releases={releases} />
       </div>
-      <h4 className="mt-9 mb-3 text-lg font-semibold">Downloads</h4>
+      <h4 className="mt-8 mb-3 text-lg font-semibold tracking-tight">Release files</h4>
       {release.assets.length ? (
-        <div className="rounded-xl border border-border bg-surface-section">
+        <div className="rounded-2xl border border-surface-border bg-surface-section">
           {release.assets.map((asset) => (
             <ReleaseAssetRow key={asset.id} asset={asset} />
           ))}
         </div>
       ) : (
-        <p className="mb-4 text-sm text-muted-foreground">No uploaded files for this release.</p>
+        <p className="text-sm text-muted-foreground">No uploaded files for this release.</p>
       )}
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
         <a href={`${sourceUrl}.zip`} className="hover:text-primary">
@@ -255,9 +269,9 @@ export function ReleaseHistory() {
           {releases.length === 0 ? (
             <p className="mt-8 text-muted-foreground">No releases have been published yet.</p>
           ) : (
-            <div className="mt-7 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+            <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
               <ReleaseVersions releases={releases} latestReleaseId={data.latestReleaseId} />
-              <div className="min-w-0 space-y-10 lg:border-l lg:border-border lg:pl-8">
+              <div className="min-w-0 space-y-10 lg:border-l lg:border-border lg:pl-10">
                 {releases.map((release) => (
                   <ReleaseEntry
                     key={release.id}
