@@ -58,7 +58,11 @@ export function ScreenshotCarousel() {
           onClick={() => step(-1)}
           aria-label={`View ${previous.title}`}
         >
-          <PhonePreview src={previous.src} alt="" sizes="(max-width: 895px) 23vw, 192px" />
+          <PhonePreview
+            src={previous.src}
+            alt={`Aftertone ${previous.title} screen`}
+            sizes="(max-width: 895px) 23vw, 192px"
+          />
         </button>
 
         <PhonePreview
@@ -73,7 +77,11 @@ export function ScreenshotCarousel() {
           onClick={() => step(1)}
           aria-label={`View ${next.title}`}
         >
-          <PhonePreview src={next.src} alt="" sizes="(max-width: 895px) 23vw, 192px" />
+          <PhonePreview
+            src={next.src}
+            alt={`Aftertone ${next.title} screen`}
+            sizes="(max-width: 895px) 23vw, 192px"
+          />
         </button>
       </div>
       <div className="mx-auto flex max-w-162.5 items-center justify-center gap-7 max-[481px]:gap-2.5">

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { AppImage } from "@/components/ui/app-image";
 
 import { cn } from "@/lib/utils";
 
@@ -18,7 +18,7 @@ export function PhonePreview({ src, alt, sizes, className, eager = false }: Phon
         className,
       )}
     >
-      <Image
+      <AppImage
         src={src}
         alt={alt}
         width={1284}

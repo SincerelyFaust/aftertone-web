@@ -1,5 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
+
+import { AppImage } from "@/components/ui/app-image";
 
 import { routes } from "@/config/routes";
 
@@ -13,7 +14,7 @@ export function BrandLink({ onNavigate }: BrandLinkProps) {
       className="inline-flex w-[clamp(126px,14vw,172px)] shrink-0 items-center"
       aria-label="Aftertone – home"
     >
-      <Image
+      <AppImage
         src="/images/branding/aftertone-logotype-light.svg"
         width={874}
         height={148}
@@ -21,7 +22,7 @@ export function BrandLink({ onNavigate }: BrandLinkProps) {
         className="block h-auto w-full dark:hidden"
         loading="eager"
       />
-      <Image
+      <AppImage
         src="/images/branding/aftertone-logotype-dark.svg"
         width={874}
         height={148}

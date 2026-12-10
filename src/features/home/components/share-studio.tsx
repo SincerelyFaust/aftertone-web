@@ -1,9 +1,8 @@
-import Image from "next/image";
-
 import { ArrowRightIcon, QuotesIcon } from "@phosphor-icons/react/ssr";
 
 import { PageShell } from "@/components/layout/page-shell";
 import { ActionLink } from "@/components/ui/action-link";
+import { AppImage } from "@/components/ui/app-image";
 
 import { PhonePreview } from "@/features/home/components/phone-preview";
 import { SectionHeading } from "@/features/home/components/section-heading";
@@ -83,9 +82,9 @@ export function ShareStudio() {
                 </p>
                 <div className="flex flex-col gap-2.5">
                   <span className="h-0.5 w-6 bg-current" />
-                  <Image
+                  <AppImage
                     src={`/images/branding/aftertone-logotype-${card.logotype}.svg`}
-                    alt=""
+                    alt="Aftertone"
                     width={874}
                     height={148}
                     className="h-auto w-[clamp(54px,7vw,100px)] max-w-full"

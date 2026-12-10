@@ -1,8 +1,7 @@
-import Image from "next/image";
-
 import { ArrowUpRightIcon, CodeIcon, LockSimpleIcon } from "@phosphor-icons/react/ssr";
 
 import { PageShell } from "@/components/layout/page-shell";
+import { AppImage } from "@/components/ui/app-image";
 
 import { SectionHeading } from "@/features/home/components/section-heading";
 
@@ -50,7 +49,7 @@ export function About() {
             </p>
           </div>
         </div>
-        <Image
+        <AppImage
           src="/icons/favicon.svg"
           alt=""
           width={512}
