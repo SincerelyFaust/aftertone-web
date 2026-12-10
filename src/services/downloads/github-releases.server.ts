@@ -16,7 +16,7 @@ const releasesUrl = "https://api.github.com/repos/SincerelyFaust/aftertone/relea
 const cacheDuration = downloadCountsCache.freshSeconds * 1000;
 const retryDelay = downloadCountsCache.retrySeconds * 1000;
 
-const headers = {
+const headers: HeadersInit = {
   Accept: "application/vnd.github+json",
   "User-Agent": "aftertone-web",
   "X-GitHub-Api-Version": "2022-11-28",

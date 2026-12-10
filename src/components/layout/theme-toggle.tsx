@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import type { Icon } from "@phosphor-icons/react";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { DesktopIcon } from "@phosphor-icons/react/dist/csr/Desktop";
 import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
@@ -9,11 +10,19 @@ import { useTheme } from "next-themes";
 
 import { Button } from "@/components/ui/button";
 
-const options = [
+import type { ThemePreference } from "@/config/site";
+
+type ThemeOption = Readonly<{
+  value: ThemePreference;
+  label: string;
+  icon: Icon;
+}>;
+
+const options: readonly ThemeOption[] = [
   { value: "light", label: "Light", icon: SunIcon },
   { value: "dark", label: "Dark", icon: MoonIcon },
   { value: "system", label: "System", icon: DesktopIcon },
-] as const;
+];
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
