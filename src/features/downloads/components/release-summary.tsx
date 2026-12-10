@@ -9,34 +9,38 @@ const numberFormat = new Intl.NumberFormat("en-US");
 export function ReleaseSummary() {
   const { data, isPending } = useReleaseHistory();
 
-  if (isPending) {
-    return (
-      <Skeleton className="mt-5 w-64 max-w-full" label="Loading download statistics">
-        <SkeletonBlock className="h-5" />
-      </Skeleton>
-    );
-  }
+  if (!data && !isPending) return null;
 
-  if (!data) return null;
-
-  const downloads = data.counts.android + data.counts.ios;
-  const releases = data.releases.length;
+  const downloads = data ? data.counts.android + data.counts.ios : undefined;
+  const releases = data?.releases.length;
 
   return (
-    <p className="mt-5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground">
-      <span>
-        <strong className="font-semibold text-primary tabular-nums">
-          {numberFormat.format(downloads)}
-        </strong>{" "}
-        total app {downloads === 1 ? "download" : "downloads"}
-      </span>
+    <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+      <div className="flex items-center gap-1">
+        {downloads === undefined ? (
+          <Skeleton label="Loading total app downloads" className="w-6">
+            <SkeletonBlock />
+          </Skeleton>
+        ) : (
+          <strong className="font-semibold text-primary tabular-nums">
+            {numberFormat.format(downloads)}
+          </strong>
+        )}
+        <span>total app {downloads === 1 ? "download" : "downloads"}</span>
+      </div>
       <span aria-hidden="true">·</span>
-      <span>
-        <strong className="font-semibold text-primary tabular-nums">
-          {numberFormat.format(releases)}
-        </strong>{" "}
-        {releases === 1 ? "release" : "releases"}
-      </span>
-    </p>
+      <div className="flex items-center gap-1">
+        {releases === undefined ? (
+          <Skeleton label="Loading release count" className="w-5">
+            <SkeletonBlock />
+          </Skeleton>
+        ) : (
+          <strong className="font-semibold text-primary tabular-nums">
+            {numberFormat.format(releases)}
+          </strong>
+        )}
+        <span>{releases === 1 ? "release" : "releases"}</span>
+      </div>
+    </div>
   );
 }

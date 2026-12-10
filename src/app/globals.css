@@ -29,6 +29,7 @@
   --color-brand-ink: var(--brand-ink);
   --color-skeleton: var(--skeleton);
   --animate-loading-pulse: loading-pulse 1700ms ease-in-out infinite;
+  --animate-activity-bar: activity-bar 900ms linear infinite;
   --font-sans: Inter, Arial, Helvetica, sans-serif;
 
   @keyframes loading-pulse {
@@ -38,6 +39,48 @@
     }
     50% {
       opacity: 0.55;
+    }
+  }
+
+  @keyframes activity-bar {
+    0% {
+      height: 58%;
+    }
+    8.333333% {
+      height: 72%;
+    }
+    16.666667% {
+      height: 82.2487%;
+    }
+    25% {
+      height: 86%;
+    }
+    33.333333% {
+      height: 82.2487%;
+    }
+    41.666667% {
+      height: 72%;
+    }
+    50% {
+      height: 58%;
+    }
+    58.333333% {
+      height: 44%;
+    }
+    66.666667% {
+      height: 33.7513%;
+    }
+    75% {
+      height: 30%;
+    }
+    83.333333% {
+      height: 33.7513%;
+    }
+    91.666667% {
+      height: 44%;
+    }
+    100% {
+      height: 58%;
     }
   }
 }

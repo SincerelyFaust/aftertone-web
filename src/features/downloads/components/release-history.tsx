@@ -11,6 +11,7 @@ import {
 } from "@phosphor-icons/react";
 
 import { ActionAnchor } from "@/components/ui/action-link";
+import { ActivityIndicator } from "@/components/ui/activity-indicator";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
 
@@ -34,28 +35,48 @@ function formatSize(bytes: number): string {
 
 function ReleaseHistorySkeleton() {
   return (
-    <Skeleton className="mt-7" label="Loading release history">
-      <div className="flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-8">
-        <div className="flex gap-3 border-b border-border pb-4 lg:block lg:space-y-4 lg:border-b-0 lg:pb-0">
-          <SkeletonBlock className="hidden h-4 w-24 lg:block" />
+    <div className="mt-7 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="border-b border-border py-3 lg:border-b-0 lg:py-0 lg:pr-2">
+        <p className="mb-2 px-1 text-xs font-semibold tracking-widest text-muted-foreground uppercase lg:mb-4">
+          Versions
+        </p>
+        <Skeleton className="p-1" label="Loading versions">
           <SkeletonBlock className="h-10 w-24 lg:w-full" />
-        </div>
-        <div className="min-w-0 space-y-6 lg:border-l lg:border-border lg:pl-8">
-          <SkeletonBlock className="w-36" />
-          <SkeletonBlock className="h-9 w-64 max-w-full" />
+        </Skeleton>
+      </div>
+      <div className="min-w-0 lg:border-l lg:border-border lg:pl-8">
+        <Skeleton label="Loading release details">
           <div className="space-y-3">
-            <SkeletonBlock className="h-5 w-48" />
+            <SkeletonBlock className="w-36" />
+            <SkeletonBlock className="h-9 w-64 max-w-full sm:h-10" />
+          </div>
+          <div className="mt-7 max-w-3xl space-y-3">
             <SkeletonBlock className="w-11/12" />
             <SkeletonBlock className="w-3/4" />
+            <SkeletonBlock className="h-5 w-48 max-w-full" />
             <SkeletonBlock className="w-4/5" />
           </div>
-          <div className="space-y-3">
-            <SkeletonBlock className="h-16" />
-            <SkeletonBlock className="h-16" />
-          </div>
+        </Skeleton>
+        <h3 className="mt-9 mb-3 text-lg font-semibold">Downloads</h3>
+        <div className="rounded-xl border border-border bg-surface-section">
+          <Skeleton label="Loading release files">
+            {Array.from({ length: 2 }, (_, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-3 py-4 last:border-b-0 sm:flex sm:gap-4 sm:px-5"
+              >
+                <SkeletonBlock className="size-11 shrink-0 rounded-xl" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <SkeletonBlock className="h-4 w-36 max-w-full" />
+                  <SkeletonBlock className="h-3 w-24 max-w-full" />
+                </div>
+                <SkeletonBlock className="col-start-2 h-8 w-24 justify-self-start sm:ml-auto" />
+              </div>
+            ))}
+          </Skeleton>
         </div>
       </div>
-    </Skeleton>
+    </div>
   );
 }
 
@@ -202,7 +223,12 @@ export function ReleaseHistory() {
             onClick={() => void refetch()}
             disabled={isFetching}
           >
-            <ArrowClockwiseIcon size={18} /> Try again
+            {isFetching ? (
+              <ActivityIndicator className="size-4.5" label="Retrying" />
+            ) : (
+              <ArrowClockwiseIcon size={18} aria-hidden="true" />
+            )}{" "}
+            {isFetching ? "Retrying…" : "Try again"}
           </Button>
         </div>
       ) : (
@@ -216,7 +242,13 @@ export function ReleaseHistory() {
                 onClick={() => void refetch()}
                 disabled={isFetching}
               >
-                Refresh
+                {isFetching ? (
+                  <span className="inline-flex items-center gap-1">
+                    <ActivityIndicator className="size-3.5" label="Refreshing" /> Refreshing…
+                  </span>
+                ) : (
+                  "Refresh"
+                )}
               </button>
             </p>
           )}
