@@ -59,10 +59,10 @@ export function Header() {
 
   return (
     <header className="bg-background">
-      <PageShell className="flex min-h-20 items-center justify-between gap-4 max-[800px]:min-h-17.5 max-[800px]:gap-3 lg:gap-6">
+      <PageShell className="flex min-h-20 items-center justify-between gap-3 max-[800px]:min-h-17.5 min-[800px]:grid min-[800px]:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] min-[901px]:gap-4 min-[1101px]:gap-6">
         <BrandLink onNavigate={closeMenu} />
         <nav
-          className="ml-auto flex items-center gap-5 max-[800px]:hidden lg:gap-8.5"
+          className="flex items-center gap-4.5 justify-self-center max-[800px]:hidden min-[901px]:gap-6 min-[1101px]:gap-9"
           aria-label="Main navigation"
         >
           {navigationLinks
@@ -77,9 +77,14 @@ export function Header() {
               </Link>
             ))}
         </nav>
-        <div className="flex items-center gap-3.25 max-[800px]:hidden">
+        <div className="flex shrink-0 items-center gap-2.5 justify-self-end max-[800px]:hidden min-[901px]:gap-3 min-[1101px]:gap-4">
           <ThemeToggle />
-          <ActionLink href={downloadNavigationLink.href} scroll={false} size="small">
+          <ActionLink
+            href={downloadNavigationLink.href}
+            scroll={false}
+            size="small"
+            className="max-[901px]:gap-1.75 max-[901px]:px-3.5"
+          >
             <ArrowDownIcon size={17} weight="bold" /> {downloadNavigationLink.label}
           </ActionLink>
         </div>
