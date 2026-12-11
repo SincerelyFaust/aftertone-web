@@ -17,7 +17,7 @@ import { ReleaseNotes } from "@/features/downloads/components/release-notes";
 import { ReleaseVersions } from "@/features/downloads/components/release-versions";
 import { useReleaseHistory } from "@/features/downloads/hooks/useReleaseHistory";
 
-import { site } from "@/config/site";
+import { releaseAssetPath, sourceArchivePath } from "@/config/routes";
 
 import type { Release, ReleaseAsset } from "@/services/downloads/types";
 
@@ -130,7 +130,7 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
         )}
       </div>
       <ActionAnchor
-        href={asset.downloadUrl}
+        href={releaseAssetPath(asset.downloadUrl)}
         variant="outline"
         size="small"
         aria-label={`Download ${asset.name}`}
@@ -149,7 +149,6 @@ type ReleaseEntryProps = {
 };
 
 function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
-  const sourceUrl = `${site.repository}/archive/refs/tags/${encodeURIComponent(release.tag)}`;
   return (
     <article
       id={`release-${release.id}`}
@@ -190,10 +189,10 @@ function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
         <p className="text-sm text-muted-foreground">No uploaded files for this release.</p>
       )}
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-        <a href={`${sourceUrl}.zip`} className="hover:text-primary">
+        <a href={sourceArchivePath(release.tag, "zip")} className="hover:text-primary">
           Source code (ZIP)
         </a>
-        <a href={`${sourceUrl}.tar.gz`} className="hover:text-primary">
+        <a href={sourceArchivePath(release.tag, "tar.gz")} className="hover:text-primary">
           Source code (tar.gz)
         </a>
       </div>

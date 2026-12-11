@@ -1,7 +1,13 @@
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-import { routes } from "@/config/routes";
+import {
+  redirectRoutes,
+  releaseAssetPath,
+  releaseAssetPathPrefix,
+  routes,
+  sourceArchivePathPrefix,
+} from "@/config/routes";
 import { site } from "@/config/site";
 
 import type { Release } from "@/services/downloads/types";
@@ -23,6 +29,17 @@ function resolveMarkdownUrl(value: string, releases: readonly Release[]): string
     const path = url.pathname.toLowerCase();
     const releasePath = `${repository.pathname.toLowerCase()}/releases`;
     if (url.origin === repository.origin) {
+      const repositoryPath = repository.pathname.toLowerCase();
+      if (path === repositoryPath || path === `${repositoryPath}/`)
+        return `${redirectRoutes.repository}${url.search}${url.hash}`;
+      if (path === `${releasePath}/latest/download/aftertone.apk`)
+        return `${redirectRoutes.android}${url.search}${url.hash}`;
+      if (path === `${releasePath}/latest/download/aftertone.ipa`)
+        return `${redirectRoutes.ios}${url.search}${url.hash}`;
+      if (path.startsWith(releaseAssetPathPrefix.toLowerCase())) return releaseAssetPath(url.href);
+      if (path.startsWith(sourceArchivePathPrefix.toLowerCase())) {
+        return `${redirectRoutes.sourceArchiveBase}/${url.pathname.slice(sourceArchivePathPrefix.length)}${url.search}${url.hash}`;
+      }
       if (path === releasePath || path === `${releasePath}/`) return routes.download;
       if (path === `${releasePath}/latest`) return `${routes.download}#latest`;
       if (path.startsWith(`${releasePath}/tag/`)) {

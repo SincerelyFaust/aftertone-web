@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { releaseAssetPathPrefix } from "@/config/routes";
+
 export const nonnegativeIntegerSchema = z.int().nonnegative();
 export const dateStringSchema = z.string().refine((value) => Number.isFinite(Date.parse(value)));
 export const assetDownloadUrlSchema = z.string().refine((value) => {
@@ -9,7 +11,7 @@ export const assetDownloadUrlSchema = z.string().refine((value) => {
       url.origin === "https://github.com" &&
       !url.username &&
       !url.password &&
-      url.pathname.toLowerCase().startsWith("/sincerelyfaust/aftertone/releases/download/")
+      url.pathname.toLowerCase().startsWith(releaseAssetPathPrefix.toLowerCase())
     );
   } catch {
     return false;

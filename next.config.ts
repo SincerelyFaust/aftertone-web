@@ -1,22 +1,39 @@
 import type { NextConfig } from "next";
 
-const repository = "https://github.com/SincerelyFaust/aftertone";
+import {
+  redirectRoutes,
+  releaseAssetPathPrefix,
+  sourceArchivePathPrefix,
+} from "./src/config/routes.ts";
+import { site } from "./src/config/site.ts";
+
+const repository = site.repository;
 
 const nextConfig: NextConfig = {
   redirects: async () => [
     {
-      source: "/github",
+      source: redirectRoutes.repository,
       destination: repository,
       permanent: true,
     },
     {
-      source: "/download/android",
+      source: redirectRoutes.android,
       destination: `${repository}/releases/latest/download/Aftertone.apk`,
       permanent: false,
     },
     {
-      source: "/download/ios",
+      source: redirectRoutes.ios,
       destination: `${repository}/releases/latest/download/Aftertone.ipa`,
+      permanent: false,
+    },
+    {
+      source: `${redirectRoutes.releaseAssetBase}/:assetPath+`,
+      destination: `https://github.com${releaseAssetPathPrefix}:assetPath+`,
+      permanent: false,
+    },
+    {
+      source: `${redirectRoutes.sourceArchiveBase}/:archivePath+`,
+      destination: `https://github.com${sourceArchivePathPrefix}:archivePath+`,
       permanent: false,
     },
   ],
