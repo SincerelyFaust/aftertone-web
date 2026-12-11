@@ -1,36 +1,33 @@
+import ky, { HTTPError, SchemaValidationError } from "ky";
+import type { z } from "zod";
+
 import { ApiError } from "./api-error.ts";
 
-type ResponseGuard<T> = (value: unknown) => value is T;
+const api = ky.create({
+  headers: { Accept: "application/json" },
+  retry: 0, // TanStack Query owns the retry policy.
+  timeout: 8000,
+});
 
-// A generic return type alone cannot validate a response at runtime.
 export async function fetchJson<T>(
   input: string | URL,
-  validate: ResponseGuard<T>,
-  init?: RequestInit,
+  schema: z.ZodType<T>,
+  signal?: AbortSignal,
 ): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (!headers.has("Accept")) headers.set("Accept", "application/json");
-
-  const response = await fetch(input, { ...init, headers });
-  if (!response.ok) {
-    throw new ApiError(`Request failed (${response.status})`, {
-      kind: "http",
-      status: response.status,
-    });
-  }
-
-  let data: unknown;
   try {
-    data = await response.json();
+    return await api(input, { signal }).json(schema);
   } catch (cause) {
-    // Preserve cancellation rather than misclassifying it as invalid JSON.
-    if (init?.signal?.aborted) throw cause;
-    throw new ApiError("Invalid JSON response", { kind: "invalid-response", cause });
+    if (signal?.aborted) throw cause;
+    if (cause instanceof HTTPError) {
+      throw new ApiError(`Request failed (${cause.response.status})`, {
+        kind: "http",
+        status: cause.response.status,
+        cause,
+      });
+    }
+    if (cause instanceof SchemaValidationError || cause instanceof SyntaxError) {
+      throw new ApiError("Invalid API response", { kind: "invalid-response", cause });
+    }
+    throw cause;
   }
-
-  if (!validate(data)) {
-    throw new ApiError("Unexpected response structure", { kind: "invalid-response" });
-  }
-
-  return data;
 }

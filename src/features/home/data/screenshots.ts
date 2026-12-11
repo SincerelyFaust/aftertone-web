@@ -59,7 +59,3 @@ export function getScreenshotIndex(id: ScreenshotId): number {
   );
 }
 
-export function getScreenshotAt(index: number): (typeof screenshots)[number] {
-  const wrapped = ((index % screenshots.length) + screenshots.length) % screenshots.length;
-  return screenshots[wrapped] ?? screenshots[0];
-}

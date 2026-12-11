@@ -1,84 +1,47 @@
-import { ApiError } from "../../lib/api/api-error.ts";
-import { fetchJson } from "../../lib/api/client.ts";
+import { Octokit } from "@octokit/rest";
+import { z } from "zod";
+
 import { downloadCountsCache } from "./constants.ts";
 import {
   type Release,
   type ReleaseAsset,
   type ReleaseHistory,
-  isAssetDownloadUrl,
-  isDateString,
-  isNonnegativeInteger,
-  isRecord,
-  isReleaseHistory,
+  assetDownloadUrlSchema,
+  dateStringSchema,
+  nonnegativeIntegerSchema,
+  releaseHistorySchema,
 } from "./types.ts";
 
-const releasesUrl = "https://api.github.com/repos/SincerelyFaust/aftertone/releases";
 const cacheDuration = downloadCountsCache.freshSeconds * 1000;
 const retryDelay = downloadCountsCache.retrySeconds * 1000;
+const repository = { owner: "SincerelyFaust", repo: "aftertone" } as const;
 
-const headers: HeadersInit = {
-  Accept: "application/vnd.github+json",
-  "User-Agent": "aftertone-web",
-  "X-GitHub-Api-Version": "2022-11-28",
-};
-
-type GitHubAsset = {
-  id: number;
-  name: string;
-  size: number;
-  download_count: number;
-  browser_download_url: string;
-  state: string;
-  digest?: string | null;
-};
-
-type GitHubRelease = {
-  id: number;
-  tag_name: string;
-  name: string | null;
-  body: string | null;
-  published_at: string | null;
-  draft: boolean;
-  prerelease: boolean;
-  assets: GitHubAsset[];
-};
-
+const githubAssetSchema = z.object({
+  id: nonnegativeIntegerSchema,
+  name: z.string(),
+  size: nonnegativeIntegerSchema,
+  download_count: nonnegativeIntegerSchema,
+  browser_download_url: assetDownloadUrlSchema,
+  state: z.string(),
+  digest: z.string().nullish(),
+});
+const githubReleaseSchema = z.object({
+  id: nonnegativeIntegerSchema,
+  tag_name: z.string(),
+  name: z.string().nullable(),
+  body: z.string().nullable(),
+  published_at: dateStringSchema.nullable(),
+  draft: z.boolean(),
+  prerelease: z.boolean(),
+  assets: z.array(githubAssetSchema),
+});
+const releaseListSchema = z.array(githubReleaseSchema);
+type GitHubAsset = z.infer<typeof githubAssetSchema>;
+type GitHubRelease = z.infer<typeof githubReleaseSchema>;
 type ReleaseSnapshot = Omit<ReleaseHistory, "stale">;
 
 let cachedHistory: ReleaseSnapshot | undefined;
 let refreshAfter = 0;
-
-function isGitHubAsset(value: unknown): value is GitHubAsset {
-  return (
-    isRecord(value) &&
-    isNonnegativeInteger(value.id) &&
-    typeof value.name === "string" &&
-    isNonnegativeInteger(value.size) &&
-    isNonnegativeInteger(value.download_count) &&
-    isAssetDownloadUrl(value.browser_download_url) &&
-    typeof value.state === "string" &&
-    (value.digest == null || typeof value.digest === "string")
-  );
-}
-
-function isGitHubRelease(value: unknown): value is GitHubRelease {
-  return (
-    isRecord(value) &&
-    isNonnegativeInteger(value.id) &&
-    typeof value.tag_name === "string" &&
-    (value.name === null || typeof value.name === "string") &&
-    (value.body === null || typeof value.body === "string") &&
-    (value.published_at === null || isDateString(value.published_at)) &&
-    typeof value.draft === "boolean" &&
-    typeof value.prerelease === "boolean" &&
-    Array.isArray(value.assets) &&
-    value.assets.every(isGitHubAsset)
-  );
-}
-
-function isReleaseList(value: unknown): value is GitHubRelease[] {
-  return Array.isArray(value) && value.every(isGitHubRelease);
-}
 
 function toReleaseAsset(asset: GitHubAsset): ReleaseAsset {
   return {
@@ -106,32 +69,36 @@ function toRelease(release: GitHubRelease): Release | undefined {
 
 async function fetchReleaseHistory(): Promise<ReleaseSnapshot> {
   const releases = new Map<number, Release>();
-  const init: RequestInit = { headers, cache: "no-store", signal: AbortSignal.timeout(8000) };
-
-  for (let page = 1; ; page++) {
-    const results = await fetchJson(
-      `${releasesUrl}?per_page=100&page=${page}`,
-      isReleaseList,
-      init,
-    );
-    for (const result of results) {
+  const signal = AbortSignal.timeout(8000);
+  const octokit = new Octokit({
+    userAgent: "aftertone-web",
+    request: {
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal }),
+    },
+  });
+  const options = { ...repository, headers: { "X-GitHub-Api-Version": "2022-11-28" } };
+  for await (const response of octokit.paginate.iterator(octokit.rest.repos.listReleases, {
+    ...options,
+    per_page: 100,
+  })) {
+    for (const result of releaseListSchema.parse(response.data)) {
       const release = toRelease(result);
       if (release) releases.set(release.id, release);
     }
-    if (results.length < 100) break;
   }
 
   // GitHub can explicitly designate the latest stable release independently of the list order.
   let latestReleaseId: number | null = null;
   if ([...releases.values()].some((release) => !release.prerelease)) {
     try {
-      const latest = toRelease(await fetchJson(`${releasesUrl}/latest`, isGitHubRelease, init));
+      const response = await octokit.rest.repos.getLatestRelease(options);
+      const latest = toRelease(githubReleaseSchema.parse(response.data));
       if (latest && !latest.prerelease) {
         latestReleaseId = latest.id;
         releases.set(latest.id, latest);
       }
     } catch (error) {
-      if (!(error instanceof ApiError && error.status === 404)) throw error;
+      if (!(error instanceof Error && "status" in error && error.status === 404)) throw error;
     }
   }
 
@@ -152,7 +119,7 @@ async function fetchReleaseHistory(): Promise<ReleaseSnapshot> {
     latestReleaseId,
     counts: { android, ios, updatedAt: new Date().toISOString() },
   };
-  if (!isReleaseHistory({ ...history, stale: false })) throw new Error("Invalid release history");
+  releaseHistorySchema.parse({ ...history, stale: false });
   return history;
 }
 

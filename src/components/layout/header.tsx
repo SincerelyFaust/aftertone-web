@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 
+import { Collapsible } from "@base-ui/react/collapsible";
+
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
@@ -30,7 +32,7 @@ export function Header() {
         menuButtonRef.current?.focus();
       }
     }
-    const desktop = window.matchMedia("(min-width: 800px)");
+    const desktop = window.matchMedia("(width >= 800px)");
     function onResize(event: MediaQueryListEvent) {
       if (event.matches) setMenuOpen(false);
     }
@@ -42,12 +44,12 @@ export function Header() {
     };
   }, [menuOpen]);
 
-  function closeMenu() {
+  function closeMenu(): void {
     setMenuOpen(false);
   }
 
   return (
-    <header className="bg-background">
+    <Collapsible.Root open={menuOpen} onOpenChange={setMenuOpen} render={<header className="bg-background" />}>
       <PageShell className="flex min-h-20 items-center justify-between gap-4 max-[800px]:min-h-17.5 max-[800px]:gap-3 lg:gap-6">
         <BrandLink onNavigate={closeMenu} />
         <nav
@@ -77,28 +79,23 @@ export function Header() {
           >
             <ArrowDownIcon size={17} weight="bold" /> {downloadNavigationLink.label}
           </ActionLink>
-          <Button
+          <Collapsible.Trigger
+            render={<Button variant="ghost" size="icon" />}
             ref={menuButtonRef}
-            variant="ghost"
-            size="icon"
             className="hidden min-h-10.5 min-w-10.5 max-[800px]:inline-flex"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
           >
             {menuOpen ? (
               <XIcon size={22} className="size-5" aria-hidden="true" />
             ) : (
               <ListIcon size={22} className="size-5" aria-hidden="true" />
             )}
-          </Button>
+          </Collapsible.Trigger>
         </div>
       </PageShell>
-      <nav
-        id="mobile-navigation"
+      <Collapsible.Panel
+        render={<nav />}
         className={cn(pageShellClassName, "hidden gap-1 pt-2 pb-5", menuOpen && "max-[800px]:grid")}
-        hidden={!menuOpen}
         aria-label="Mobile navigation"
       >
         {navigationLinks.map((link) => (
@@ -112,7 +109,7 @@ export function Header() {
             {link.label}
           </Link>
         ))}
-      </nav>
-    </header>
+      </Collapsible.Panel>
+    </Collapsible.Root>
   );
 }

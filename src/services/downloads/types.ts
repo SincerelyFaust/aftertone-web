@@ -1,53 +1,8 @@
-export type DownloadCounts = {
-  android: number;
-  ios: number;
-  updatedAt: string;
-};
+import { z } from "zod";
 
-export type DownloadPlatformId = "android" | "ios";
-
-export type DownloadsError = { error: string };
-
-export type ReleaseAsset = {
-  id: number;
-  name: string;
-  size: number;
-  downloadCount: number;
-  downloadUrl: string;
-  digest: string | null;
-};
-
-export type Release = {
-  id: number;
-  tag: string;
-  name: string;
-  body: string;
-  publishedAt: string;
-  prerelease: boolean;
-  assets: readonly ReleaseAsset[];
-};
-
-export type ReleaseHistory = {
-  releases: readonly Release[];
-  latestReleaseId: number | null;
-  counts: DownloadCounts;
-  stale: boolean;
-};
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
-
-export function isNonnegativeInteger(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-export function isDateString(value: unknown): value is string {
-  return typeof value === "string" && Number.isFinite(Date.parse(value));
-}
-
-export function isAssetDownloadUrl(value: unknown): value is string {
-  if (typeof value !== "string") return false;
+export const nonnegativeIntegerSchema = z.int().nonnegative();
+export const dateStringSchema = z.string().refine((value) => Number.isFinite(Date.parse(value)));
+export const assetDownloadUrlSchema = z.string().refine((value) => {
   try {
     const url = new URL(value);
     return (
@@ -59,58 +14,44 @@ export function isAssetDownloadUrl(value: unknown): value is string {
   } catch {
     return false;
   }
-}
+});
 
-export function isDownloadCounts(value: unknown): value is DownloadCounts {
-  return (
-    isRecord(value) &&
-    isNonnegativeInteger(value.android) &&
-    isNonnegativeInteger(value.ios) &&
-    Number.isSafeInteger(value.android + value.ios) &&
-    isDateString(value.updatedAt)
-  );
-}
+export const downloadCountsSchema = z.object({
+  android: nonnegativeIntegerSchema,
+  ios: nonnegativeIntegerSchema,
+  updatedAt: dateStringSchema,
+}).refine(({ android, ios }) => Number.isSafeInteger(android + ios));
 
-function isReleaseAsset(value: unknown): value is ReleaseAsset {
-  return (
-    isRecord(value) &&
-    isNonnegativeInteger(value.id) &&
-    typeof value.name === "string" &&
-    isNonnegativeInteger(value.size) &&
-    isNonnegativeInteger(value.downloadCount) &&
-    isAssetDownloadUrl(value.downloadUrl) &&
-    (value.digest === null || typeof value.digest === "string")
-  );
-}
+const releaseAssetSchema = z.object({
+  id: nonnegativeIntegerSchema,
+  name: z.string(),
+  size: nonnegativeIntegerSchema,
+  downloadCount: nonnegativeIntegerSchema,
+  downloadUrl: assetDownloadUrlSchema,
+  digest: z.string().nullable(),
+});
 
-function isRelease(value: unknown): value is Release {
-  return (
-    isRecord(value) &&
-    isNonnegativeInteger(value.id) &&
-    typeof value.tag === "string" &&
-    typeof value.name === "string" &&
-    typeof value.body === "string" &&
-    isDateString(value.publishedAt) &&
-    typeof value.prerelease === "boolean" &&
-    Array.isArray(value.assets) &&
-    value.assets.every(isReleaseAsset)
-  );
-}
+const releaseSchema = z.object({
+  id: nonnegativeIntegerSchema,
+  tag: z.string(),
+  name: z.string(),
+  body: z.string(),
+  publishedAt: dateStringSchema,
+  prerelease: z.boolean(),
+  assets: z.array(releaseAssetSchema).readonly(),
+});
 
-export function isReleaseHistory(value: unknown): value is ReleaseHistory {
-  if (
-    !isRecord(value) ||
-    !Array.isArray(value.releases) ||
-    !value.releases.every(isRelease) ||
-    !isDownloadCounts(value.counts) ||
-    typeof value.stale !== "boolean"
-  ) {
-    return false;
-  }
+export const releaseHistorySchema = z.object({
+  releases: z.array(releaseSchema).readonly(),
+  latestReleaseId: nonnegativeIntegerSchema.nullable(),
+  counts: downloadCountsSchema,
+  stale: z.boolean(),
+}).refine(({ releases, latestReleaseId }) => latestReleaseId === null ||
+  releases.some((release) => release.id === latestReleaseId && !release.prerelease));
 
-  return (
-    value.latestReleaseId === null ||
-    (isNonnegativeInteger(value.latestReleaseId) &&
-      value.releases.some((release) => release.id === value.latestReleaseId && !release.prerelease))
-  );
-}
+export type DownloadCounts = z.infer<typeof downloadCountsSchema>;
+export type ReleaseAsset = z.infer<typeof releaseAssetSchema>;
+export type Release = z.infer<typeof releaseSchema>;
+export type ReleaseHistory = z.infer<typeof releaseHistorySchema>;
+export type DownloadPlatformId = "android" | "ios";
+export type DownloadsError = { error: string };

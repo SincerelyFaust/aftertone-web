@@ -1,31 +1,50 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import useEmblaCarousel from "embla-carousel-react";
 
 import { Button } from "@/components/ui/button";
 
 import { PhonePreview } from "@/features/home/components/phone-preview";
-import {
-  type ScreenshotId,
-  getScreenshotAt,
-  getScreenshotIndex,
-  screenshots,
-} from "@/features/home/data/screenshots";
+import { getScreenshotIndex, screenshots } from "@/features/home/data/screenshots";
 
 import { cn } from "@/lib/utils";
 
 export function ScreenshotCarousel() {
-  const [active, setActive] = useState<ScreenshotId>("lyrics");
-  const index = getScreenshotIndex(active);
-  const screen = getScreenshotAt(index);
-  const previous = getScreenshotAt(index - 1);
-  const next = getScreenshotAt(index + 1);
+  const initialIndex = getScreenshotIndex("lyrics");
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "center",
+    loop: true,
+    startIndex: initialIndex,
+    duration: 25,
+    breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
+  });
+  const subscribe = useCallback(
+    (notify: () => void): (() => void) => {
+      if (!emblaApi) return () => {};
+      emblaApi.on("select", notify);
+      emblaApi.on("reInit", notify);
+      return () => {
+        emblaApi.off("select", notify);
+        emblaApi.off("reInit", notify);
+      };
+    },
+    [emblaApi],
+  );
+  const index = useSyncExternalStore(
+    subscribe,
+    () => emblaApi?.selectedScrollSnap() ?? initialIndex,
+    () => initialIndex,
+  );
+  const screen = screenshots[index] ?? screenshots[initialIndex] ?? screenshots[0];
+  const active = screen.id;
 
-  function step(direction: -1 | 1) {
-    setActive((current) => getScreenshotAt(getScreenshotIndex(current) + direction).id);
+  function step(direction: -1 | 1): void {
+    if (direction === -1) emblaApi?.scrollPrev();
+    else emblaApi?.scrollNext();
   }
 
   return (
@@ -46,44 +65,58 @@ export function ScreenshotCarousel() {
                 ? "border-brand-lime bg-brand-lime text-brand-ink hover:bg-brand-lime hover:text-brand-ink dark:hover:bg-brand-lime"
                 : "border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted",
             )}
-            onClick={() => setActive(item.id)}
+            onClick={() => emblaApi?.scrollTo(getScreenshotIndex(item.id))}
           >
             {item.title}
           </Button>
         ))}
       </div>
-      <div className="relative mx-auto flex max-w-225 items-center justify-center gap-[clamp(15px,5vw,58px)] bg-[radial-gradient(ellipse_at_center,var(--hero-glow),transparent_70%)] pt-3 pb-7">
-        <button
-          type="button"
-          className="block w-[min(23vw,206px)] min-w-0 rounded-[35px] opacity-68 transition-[opacity,transform] duration-200 hover:-translate-y-1 hover:opacity-100 max-[481px]:hidden"
-          onClick={() => step(-1)}
-          aria-label={`View ${previous.title}`}
+      <div
+        ref={emblaRef}
+        className="relative mx-auto max-w-225 overflow-hidden bg-[radial-gradient(ellipse_at_center,var(--hero-glow),transparent_70%)] pt-3 pb-7"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="App screenshots"
+      >
+        <div
+          className={cn(
+            "flex touch-pan-y touch-pinch-zoom items-center",
+            !emblaApi && "-translate-x-[calc(2.5*min(31vw,300px)-50%)] max-[481px]:-translate-x-[200%]",
+          )}
         >
-          <PhonePreview
-            src={previous.src}
-            alt={`Aftertone ${previous.title} screen`}
-            sizes="(max-width: 895px) 23vw, 192px"
-          />
-        </button>
-
-        <PhonePreview
-          src={screen.src}
-          sizes="(max-width: 350px) 70vw, (max-width: 481px) 231px, 256px"
-          alt={`Aftertone ${screen.title} screen`}
-          className="z-2 w-67.5 shrink-0 max-[481px]:w-[min(70vw,245px)]"
-        />
-        <button
-          type="button"
-          className="block w-[min(23vw,206px)] min-w-0 rounded-[35px] opacity-68 transition-[opacity,transform] duration-200 hover:-translate-y-1 hover:opacity-100 max-[481px]:hidden"
-          onClick={() => step(1)}
-          aria-label={`View ${next.title}`}
-        >
-          <PhonePreview
-            src={next.src}
-            alt={`Aftertone ${next.title} screen`}
-            sizes="(max-width: 895px) 23vw, 192px"
-          />
-        </button>
+          {screenshots.map((item, slideIndex) => {
+            const selected = index === slideIndex;
+            const adjacent =
+              (slideIndex - index + screenshots.length) % screenshots.length === 1 ||
+              (index - slideIndex + screenshots.length) % screenshots.length === 1;
+            return (
+              <div
+                key={item.id}
+                className="min-w-0 flex-none basis-[min(31vw,300px)] px-2 max-[481px]:basis-full"
+                inert={!selected && !adjacent}
+              >
+                <button
+                  type="button"
+                  aria-label={`View ${item.title}`}
+                  aria-current={selected ? "true" : undefined}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => emblaApi?.scrollTo(slideIndex)}
+                  className={cn(
+                    "mx-auto block w-67.5 max-w-full rounded-[35px] transition-[opacity,transform] duration-200 motion-reduce:transition-none max-[481px]:w-[min(70vw,245px)]",
+                    selected ? "opacity-100" : "scale-[0.76] opacity-68 hover:opacity-100",
+                  )}
+                >
+                  <PhonePreview
+                    src={item.src}
+                    alt={`Aftertone ${item.title} screen`}
+                    sizes="(max-width: 481px) 70vw, 270px"
+                    eager={selected}
+                  />
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </div>
       <div className="mx-auto flex max-w-162.5 items-center justify-center gap-7 max-[481px]:gap-2.5">
         <Button
