@@ -148,56 +148,60 @@ export function ScreenshotCarousel() {
           </Button>
         ))}
       </div>
+
       <div className="relative mx-auto max-w-225 bg-[radial-gradient(ellipse_at_center,var(--hero-glow),transparent_70%)]">
-        <div
-          ref={emblaRef}
-          className="overflow-hidden mask-[linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] mask-size-[140%_100%] mask-center mask-no-repeat pt-3 pb-7 transition-[mask-size] duration-200 ease-out data-[scrolling=true]:mask-size-[100%_100%] motion-reduce:mask-none motion-reduce:transition-none"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="App screenshots"
-        >
+        <div className="mask-[linear-gradient(to_bottom,black_calc(100%-1.75rem),transparent)]">
           <div
-            className={cn(
-              "flex touch-pan-y touch-pinch-zoom items-center",
-              !emblaApi &&
-                "-translate-x-[calc(2.5*min(31vw,300px)-50%)] max-[481px]:translate-x-[-200%]",
-            )}
+            ref={emblaRef}
+            className="overflow-hidden mask-[linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] mask-size-[140%_100%] mask-center mask-no-repeat pt-3 pb-7 transition-[mask-size] duration-200 ease-out data-[scrolling=true]:mask-size-[100%_100%] motion-reduce:mask-none motion-reduce:transition-none"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="App screenshots"
           >
-            {screenshots.map((item, slideIndex) => {
-              const selected = index === slideIndex;
-              const adjacent =
-                (slideIndex - index + screenshots.length) % screenshots.length === 1 ||
-                (index - slideIndex + screenshots.length) % screenshots.length === 1;
-              return (
-                <div
-                  key={item.id}
-                  className="min-w-0 flex-none basis-[min(31vw,300px)] px-2 max-[481px]:basis-full"
-                  inert={!selected && !adjacent}
-                >
-                  <button
-                    type="button"
-                    aria-label={`View ${item.title}`}
-                    aria-current={selected ? "true" : undefined}
-                    tabIndex={selected ? 0 : -1}
-                    onClick={() => emblaApi?.scrollTo(slideIndex)}
-                    className={cn(
-                      "mx-auto block w-67.5 max-w-full rounded-[35px] max-[481px]:w-[min(70vw,245px)]",
-                      selected ? "opacity-100" : "scale-[0.76] opacity-68",
-                    )}
+            <div
+              className={cn(
+                "flex touch-pan-y touch-pinch-zoom items-center",
+                !emblaApi &&
+                  "-translate-x-[calc(2.5*min(31vw,300px)-50%)] max-[481px]:translate-x-[-200%]",
+              )}
+            >
+              {screenshots.map((item, slideIndex) => {
+                const selected = index === slideIndex;
+                const adjacent =
+                  (slideIndex - index + screenshots.length) % screenshots.length === 1 ||
+                  (index - slideIndex + screenshots.length) % screenshots.length === 1;
+                return (
+                  <div
+                    key={item.id}
+                    className="min-w-0 flex-none basis-[min(31vw,300px)] px-2 max-[481px]:basis-full"
+                    inert={!selected && !adjacent}
                   >
-                    <PhonePreview
-                      src={item.src}
-                      alt={`Aftertone ${item.title} screen`}
-                      sizes="(max-width: 481px) 70vw, 270px"
-                      eager={selected}
-                    />
-                  </button>
-                </div>
-              );
-            })}
+                    <button
+                      type="button"
+                      aria-label={`View ${item.title}`}
+                      aria-current={selected ? "true" : undefined}
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => emblaApi?.scrollTo(slideIndex)}
+                      className={cn(
+                        "mx-auto block w-67.5 max-w-full rounded-[35px] max-[481px]:w-[min(70vw,245px)]",
+                        selected ? "opacity-100" : "scale-[0.76] opacity-68",
+                      )}
+                    >
+                      <PhonePreview
+                        src={item.src}
+                        alt={`Aftertone ${item.title} screen`}
+                        sizes="(max-width: 481px) 70vw, 270px"
+                        eager={selected}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
+
       <div className="mx-auto flex max-w-162.5 items-center justify-center gap-7 max-[481px]:gap-2.5">
         <Button
           variant="outline"
@@ -218,6 +222,7 @@ export function ScreenshotCarousel() {
             {String(index + 1).padStart(2, "0")} / {String(screenshots.length).padStart(2, "0")}
           </span>
         </div>
+
         <Button
           variant="outline"
           size="icon-lg"
