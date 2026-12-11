@@ -4,51 +4,61 @@ import { useRef, useState } from "react";
 
 import Link from "next/link";
 
-import { Collapsible } from "@base-ui/react/collapsible";
+import { Popover } from "@base-ui/react/popover";
+import type { Icon } from "@phosphor-icons/react";
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { DeviceMobileIcon } from "@phosphor-icons/react/dist/csr/DeviceMobile";
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { useMediaQuery, useWindowEvent } from "@siberiacancode/reactuse";
 
 import { BrandLink } from "@/components/layout/brand-link";
-import { PageShell, pageShellClassName } from "@/components/layout/page-shell";
+import { PageShell } from "@/components/layout/page-shell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { ActionLink } from "@/components/ui/action-link";
 import { Button } from "@/components/ui/button";
 
-import { downloadNavigationLink, navigationLinks } from "@/config/routes";
+import {
+  type InternalRoute,
+  downloadNavigationLink,
+  navigationLinks,
+  routes,
+} from "@/config/routes";
 
 import { cn } from "@/lib/utils";
 
+const mobileNavigationIcons: Partial<Record<InternalRoute, Icon>> = {
+  [routes.shareStudio]: SparkleIcon,
+  [routes.features]: DeviceMobileIcon,
+  [routes.about]: InfoIcon,
+  [routes.download]: ArrowDownIcon,
+};
+
 export function Header() {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-
+  const restoreFocus = useRef(true);
   const desktop = useMediaQuery("(width >= 800px)");
 
-  // Reset the mobile disclosure when entering desktop navigation.
+  // Reset the mobile popover when entering desktop navigation.
   if (desktop && menuOpen) setMenuOpen(false);
 
-  useWindowEvent(
-    "keydown",
-    (event: KeyboardEvent): void => {
-      if (!menuOpen || event.key !== "Escape") return;
-      setMenuOpen(false);
-      menuButtonRef.current?.focus();
-    },
-    { enabled: menuOpen },
-  );
-
   function closeMenu(): void {
+    restoreFocus.current = false;
     setMenuOpen(false);
   }
 
+  function handleMenuChange(open: boolean): void {
+    if (open) restoreFocus.current = true;
+    setMenuOpen(open);
+  }
+
+  useWindowEvent("popstate", closeMenu, { enabled: menuOpen });
+
   return (
-    <Collapsible.Root
-      open={menuOpen}
-      onOpenChange={setMenuOpen}
-      render={<header className="bg-background" />}
-    >
+    <header className="bg-background">
       <PageShell className="flex min-h-20 items-center justify-between gap-4 max-[800px]:min-h-17.5 max-[800px]:gap-3 lg:gap-6">
         <BrandLink onNavigate={closeMenu} />
         <nav
@@ -67,20 +77,15 @@ export function Header() {
               </Link>
             ))}
         </nav>
-        <div className="flex items-center gap-3.25 max-[481px]:gap-1.25">
+        <div className="flex items-center gap-3.25 max-[800px]:hidden">
           <ThemeToggle />
-          <ActionLink
-            href={downloadNavigationLink.href}
-            scroll={false}
-            size="small"
-            className="max-[481px]:hidden"
-            onClick={closeMenu}
-          >
+          <ActionLink href={downloadNavigationLink.href} scroll={false} size="small">
             <ArrowDownIcon size={17} weight="bold" /> {downloadNavigationLink.label}
           </ActionLink>
-          <Collapsible.Trigger
+        </div>
+        <Popover.Root open={menuOpen} onOpenChange={handleMenuChange} modal={false}>
+          <Popover.Trigger
             render={<Button variant="ghost" size="icon" />}
-            ref={menuButtonRef}
             className="hidden min-h-10.5 min-w-10.5 max-[800px]:inline-flex"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           >
@@ -89,26 +94,61 @@ export function Header() {
             ) : (
               <ListIcon size={22} className="size-5" aria-hidden="true" />
             )}
-          </Collapsible.Trigger>
-        </div>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner
+              align="end"
+              sideOffset={10}
+              collisionPadding={16}
+              className="z-60 min-[800px]:hidden"
+            >
+              <Popover.Popup
+                className="max-h-(--available-height) w-68 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto rounded-2xl border border-border bg-card p-2 text-card-foreground shadow-xl transition-[opacity,transform] duration-150 outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none"
+                aria-label="Mobile navigation"
+                finalFocus={() => restoreFocus.current && !desktop}
+              >
+                <nav aria-label="Mobile navigation">
+                  {navigationLinks.map((link) => {
+                    const Icon = mobileNavigationIcons[link.href];
+                    const isDownload = link.href === downloadNavigationLink.href;
+
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        scroll={!isDownload}
+                        onClick={closeMenu}
+                        className={cn(
+                          "group flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-medium outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-ring",
+                          isDownload ? "text-primary" : "hover:text-primary",
+                        )}
+                      >
+                        {Icon && (
+                          <Icon
+                            className={cn(
+                              "size-5 shrink-0",
+                              !isDownload && "text-muted-foreground",
+                            )}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {link.label}
+                        <CaretRightIcon
+                          className="ml-auto size-4 shrink-0 text-muted-foreground group-hover:text-primary"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    );
+                  })}
+                </nav>
+                <div className="mt-1 border-t border-border pt-1">
+                  <ThemeToggle variant="row" />
+                </div>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
       </PageShell>
-      <Collapsible.Panel
-        render={<nav />}
-        className={cn(pageShellClassName, "hidden gap-1 pt-2 pb-5", menuOpen && "max-[800px]:grid")}
-        aria-label="Mobile navigation"
-      >
-        {navigationLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            scroll={link.href !== downloadNavigationLink.href}
-            onClick={closeMenu}
-            className="block border-t border-border py-3 text-sm/normal font-medium hover:text-primary"
-          >
-            {link.label}
-          </Link>
-        ))}
-      </Collapsible.Panel>
-    </Collapsible.Root>
+    </header>
   );
 }

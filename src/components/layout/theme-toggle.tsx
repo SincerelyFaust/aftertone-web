@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 
 import type { ThemePreference } from "@/config/site";
 
+import { cn } from "@/lib/utils";
+
 type ThemeOption = Readonly<{
   value: ThemePreference;
   label: string;
@@ -30,7 +32,9 @@ const options: readonly ThemeOption[] = [
 // hydration consistent before displaying that preference.
 const subscribe = () => () => undefined;
 
-export function ThemeToggle() {
+type ThemeToggleProps = { variant?: "icon" | "row" };
+
+export function ThemeToggle({ variant = "icon" }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     subscribe,
@@ -38,7 +42,9 @@ export function ThemeToggle() {
     () => false,
   );
   const selectedTheme = mounted ? (theme ?? "system") : "system";
-  const ActiveIcon = options.find(({ value }) => value === selectedTheme)?.icon ?? DesktopIcon;
+  const activeOption = options.find(({ value }) => value === selectedTheme);
+  const ActiveIcon = activeOption?.icon ?? DesktopIcon;
+  const isRow = variant === "row";
 
   return (
     <Menu.Root modal={false}>
@@ -47,16 +53,29 @@ export function ThemeToggle() {
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            className="size-10 rounded-full border border-border bg-transparent text-foreground hover:bg-muted"
-            aria-label="Change theme"
+            size={isRow ? "default" : "icon"}
+            className={cn(
+              "bg-transparent text-foreground hover:bg-muted",
+              isRow
+                ? "h-11 w-full justify-start gap-3 rounded-xl px-3 text-sm font-normal"
+                : "size-10 rounded-full border border-border",
+            )}
+            aria-label={
+              isRow ? `Change theme, currently ${activeOption?.label ?? "System"}` : "Change theme"
+            }
           />
         }
       >
-        <ActiveIcon className="size-5" aria-hidden="true" />
+        <ActiveIcon className={cn("size-5", isRow && "text-muted-foreground")} aria-hidden="true" />
+        {isRow && (
+          <>
+            <span className="text-muted-foreground">Theme</span>
+            <span className="ml-auto text-xs">{activeOption?.label ?? "System"}</span>
+          </>
+        )}
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner align="end" sideOffset={8} className="z-60">
+        <Menu.Positioner align="end" sideOffset={8} className={isRow ? "z-70" : "z-60"}>
           <Menu.Popup className="min-w-36 rounded-xl border border-border bg-card p-1 text-sm text-card-foreground shadow-lg outline-none">
             <Menu.RadioGroup value={selectedTheme} onValueChange={setTheme}>
               {options.map(({ value, label, icon: Icon }) => (
