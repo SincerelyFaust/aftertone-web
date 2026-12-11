@@ -3,6 +3,7 @@ import { AppleLogoIcon } from "@phosphor-icons/react/dist/ssr/AppleLogo";
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr/ArrowDown";
 
 import { PageShell } from "@/components/layout/page-shell";
+import { SectionEyebrow } from "@/components/layout/section-heading";
 import { ActionAnchor } from "@/components/ui/action-link";
 
 import { ReleaseHistory } from "@/features/downloads/components/release-history";
@@ -15,9 +16,7 @@ export default function Downloads() {
     <PageShell className="pt-10 pb-24 md:pt-16">
       <header className="grid gap-8 border-b border-border pb-12 lg:grid-cols-[1fr_0.85fr] lg:items-end lg:gap-16">
         <div>
-          <p className="mb-4 text-xs font-semibold tracking-widest text-primary uppercase">
-            Free &amp; open source
-          </p>
+          <SectionEyebrow className="mb-4">Free &amp; open source</SectionEyebrow>
           <h1 className="text-[clamp(42px,6vw,76px)] leading-none font-[680] tracking-tighter">
             Downloads<span className="text-primary">.</span>
           </h1>

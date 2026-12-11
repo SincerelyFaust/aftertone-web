@@ -58,4 +58,3 @@ export function getScreenshotIndex(id: ScreenshotId): number {
     screenshots.findIndex((screen) => screen.id === id),
   );
 }
-

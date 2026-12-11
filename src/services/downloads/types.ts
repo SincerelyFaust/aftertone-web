@@ -16,11 +16,13 @@ export const assetDownloadUrlSchema = z.string().refine((value) => {
   }
 });
 
-export const downloadCountsSchema = z.object({
-  android: nonnegativeIntegerSchema,
-  ios: nonnegativeIntegerSchema,
-  updatedAt: dateStringSchema,
-}).refine(({ android, ios }) => Number.isSafeInteger(android + ios));
+export const downloadCountsSchema = z
+  .object({
+    android: nonnegativeIntegerSchema,
+    ios: nonnegativeIntegerSchema,
+    updatedAt: dateStringSchema,
+  })
+  .refine(({ android, ios }) => Number.isSafeInteger(android + ios));
 
 const releaseAssetSchema = z.object({
   id: nonnegativeIntegerSchema,
@@ -41,13 +43,18 @@ const releaseSchema = z.object({
   assets: z.array(releaseAssetSchema).readonly(),
 });
 
-export const releaseHistorySchema = z.object({
-  releases: z.array(releaseSchema).readonly(),
-  latestReleaseId: nonnegativeIntegerSchema.nullable(),
-  counts: downloadCountsSchema,
-  stale: z.boolean(),
-}).refine(({ releases, latestReleaseId }) => latestReleaseId === null ||
-  releases.some((release) => release.id === latestReleaseId && !release.prerelease));
+export const releaseHistorySchema = z
+  .object({
+    releases: z.array(releaseSchema).readonly(),
+    latestReleaseId: nonnegativeIntegerSchema.nullable(),
+    counts: downloadCountsSchema,
+    stale: z.boolean(),
+  })
+  .refine(
+    ({ releases, latestReleaseId }) =>
+      latestReleaseId === null ||
+      releases.some((release) => release.id === latestReleaseId && !release.prerelease),
+  );
 
 export type DownloadCounts = z.infer<typeof downloadCountsSchema>;
 export type ReleaseAsset = z.infer<typeof releaseAssetSchema>;

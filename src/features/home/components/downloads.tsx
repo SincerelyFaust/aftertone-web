@@ -7,14 +7,14 @@ import { AppleLogoIcon } from "@phosphor-icons/react/dist/ssr/AppleLogo";
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr/ArrowDown";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 
-import { PageShell } from "@/components/layout/page-shell";
+import { SectionHeading } from "@/components/layout/section-heading";
 import { ActionAnchor } from "@/components/ui/action-link";
 
 import {
   DownloadCountsSummary,
   PlatformDownloadCount,
 } from "@/features/home/components/download-counts";
-import { SectionHeading } from "@/features/home/components/section-heading";
+import { HomeSection } from "@/features/home/components/home-section";
 
 import { externalRoutes, redirectRoutes, routes } from "@/config/routes";
 
@@ -98,37 +98,40 @@ function DownloadPlatformRow({ platform }: DownloadPlatformRowProps) {
 
 export function Download() {
   return (
-    <section id="download" className="py-24 max-[800px]:py-15" aria-labelledby="download-title">
-      <PageShell className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-center gap-[clamp(32px,6vw,88px)] max-[951px]:grid-cols-1 max-[951px]:gap-8">
-        <div>
-          <SectionHeading
-            id="download-title"
-            eyebrow="Free & open source"
-            description="Download Aftertone for Android or iOS. No account, no subscription."
-            descriptionClassName="max-w-105"
+    <HomeSection
+      id="download"
+      headingId="download-title"
+      layout="split"
+      contentClassName="grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] max-[951px]:grid-cols-1 max-[951px]:gap-8 max-[800px]:gap-8"
+    >
+      <div>
+        <SectionHeading
+          id="download-title"
+          eyebrow="Free & open source"
+          description="Download Aftertone for Android or iOS. No account, no subscription."
+          descriptionClassName="max-w-105"
+        >
+          Take the words
+          <br className="max-[1101px]:hidden" /> with you.
+        </SectionHeading>
+        <DownloadCountsSummary />
+      </div>
+
+      <div>
+        {platforms.map((platform) => (
+          <DownloadPlatformRow key={platform.id} platform={platform} />
+        ))}
+
+        <div className="flex flex-wrap gap-x-6 gap-y-3.5 border-t border-border pt-5.5 text-xs/normal text-muted-foreground">
+          <Link
+            href={routes.download}
+            scroll={false}
+            className="inline-flex items-center gap-2 hover:text-primary"
           >
-            Take the words
-            <br className="max-[1101px]:hidden" /> with you.
-          </SectionHeading>
-          <DownloadCountsSummary />
+            All releases, changelogs & checksums <ArrowRightIcon size={16} />
+          </Link>
         </div>
-
-        <div>
-          {platforms.map((platform) => (
-            <DownloadPlatformRow key={platform.id} platform={platform} />
-          ))}
-
-          <div className="flex flex-wrap gap-x-6 gap-y-3.5 border-t border-border pt-5.5 text-xs/normal text-muted-foreground">
-            <Link
-              href={routes.download}
-              scroll={false}
-              className="inline-flex items-center gap-2 hover:text-primary"
-            >
-              All releases, changelogs & checksums <ArrowRightIcon size={16} />
-            </Link>
-          </div>
-        </div>
-      </PageShell>
-    </section>
+      </div>
+    </HomeSection>
   );
 }

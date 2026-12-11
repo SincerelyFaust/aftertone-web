@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { Collapsible } from "@base-ui/react/collapsible";
-
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
@@ -49,7 +48,11 @@ export function Header() {
   }
 
   return (
-    <Collapsible.Root open={menuOpen} onOpenChange={setMenuOpen} render={<header className="bg-background" />}>
+    <Collapsible.Root
+      open={menuOpen}
+      onOpenChange={setMenuOpen}
+      render={<header className="bg-background" />}
+    >
       <PageShell className="flex min-h-20 items-center justify-between gap-4 max-[800px]:min-h-17.5 max-[800px]:gap-3 lg:gap-6">
         <BrandLink onNavigate={closeMenu} />
         <nav

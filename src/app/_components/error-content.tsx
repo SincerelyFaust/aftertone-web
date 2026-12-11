@@ -1,4 +1,5 @@
 import { pageShellClassName } from "@/components/layout/page-shell";
+import { SectionEyebrow } from "@/components/layout/section-heading";
 import { ActionLink, actionVariants } from "@/components/ui/action-link";
 
 import { routes } from "@/config/routes";
@@ -20,9 +21,7 @@ type ErrorContentProps = Readonly<{
 export function ErrorContent({ eyebrow, heading, description, onRetry }: ErrorContentProps) {
   return (
     <section className={cn(pageShellClassName, "min-h-[60vh] py-27.5")}>
-      <p className="text-[11px] leading-normal font-bold tracking-[0.17em] text-primary uppercase">
-        {eyebrow}
-      </p>
+      <SectionEyebrow>{eyebrow}</SectionEyebrow>
       <h1 className="mt-4 text-[clamp(36px,6vw,66px)] font-bold tracking-[-0.06em]">{heading}</h1>
       <p className="mt-4 text-muted-foreground">{description}</p>
       <div className="mt-7.5 flex flex-wrap items-center gap-x-5.5 gap-y-4.5 max-[481px]:mt-5.75 max-[481px]:gap-3.75">
