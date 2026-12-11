@@ -4,20 +4,21 @@ import { useEffect, useRef } from "react";
 
 import { usePathname } from "next/navigation";
 
+import { useWindowEvent } from "@siberiacancode/reactuse";
+
 export function NavigationScroll() {
   const pathname = usePathname();
   const previousPathname = useRef(pathname);
   const historyPathname = useRef<string | null>(null);
 
-  useEffect(() => {
-    function onPopState() {
+  useWindowEvent(
+    "popstate",
+    (): void => {
       historyPathname.current =
         window.location.pathname === previousPathname.current ? null : window.location.pathname;
-    }
-
-    window.addEventListener("popstate", onPopState, true);
-    return () => window.removeEventListener("popstate", onPopState, true);
-  }, []);
+    },
+    { capture: true },
+  );
 
   useEffect(() => {
     if (previousPathname.current === pathname) return;

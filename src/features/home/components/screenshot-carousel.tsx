@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { useMediaQuery } from "@siberiacancode/reactuse";
 import useEmblaCarousel from "embla-carousel-react";
 
 import { Button } from "@/components/ui/button";
@@ -46,13 +47,13 @@ export function ScreenshotCarousel() {
   );
   const screen = screenshots[index] ?? screenshots[initialIndex] ?? screenshots[0];
   const active = screen.id;
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useEffect(() => {
     if (!emblaApi) return;
 
     const api = emblaApi;
     const viewport = api.rootNode();
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     function updatePhones(settled: boolean): void {
       const bounds = viewport.getBoundingClientRect();
@@ -65,7 +66,7 @@ export function ScreenshotCarousel() {
         const rect = slide.getBoundingClientRect();
         const distance = Math.abs(rect.left + rect.width / 2 - center);
         const proximity =
-          settled || reducedMotion.matches
+          settled || reducedMotion
             ? Number(slideIndex === selectedIndex)
             : 1 - Math.min(1, distance / Math.max(1, rect.width));
 
@@ -82,7 +83,7 @@ export function ScreenshotCarousel() {
     }
 
     function handleScroll(): void {
-      viewport.dataset.scrolling = String(!reducedMotion.matches);
+      viewport.dataset.scrolling = String(!reducedMotion);
       updatePhones(false);
     }
 
@@ -93,7 +94,7 @@ export function ScreenshotCarousel() {
 
     function handleSelect(): void {
       // Embla's instant navigation can emit settle before updating the selected index.
-      if (reducedMotion.matches) handleSettle();
+      if (reducedMotion) handleSettle();
     }
 
     handleSettle();
@@ -101,14 +102,12 @@ export function ScreenshotCarousel() {
     api.on("scroll", handleScroll);
     api.on("settle", handleSettle);
     api.on("reInit", handleSettle);
-    reducedMotion.addEventListener("change", handleSettle);
 
     return () => {
       api.off("select", handleSelect);
       api.off("scroll", handleScroll);
       api.off("settle", handleSettle);
       api.off("reInit", handleSettle);
-      reducedMotion.removeEventListener("change", handleSettle);
       delete viewport.dataset.scrolling;
       for (const slide of api.slideNodes()) {
         const phone = slide.firstElementChild;
@@ -117,7 +116,7 @@ export function ScreenshotCarousel() {
         phone.style.removeProperty("opacity");
       }
     };
-  }, [emblaApi]);
+  }, [emblaApi, reducedMotion]);
 
   function step(direction: -1 | 1): void {
     if (direction === -1) emblaApi?.scrollPrev();

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useMediaQuery, useWindowEvent } from "@siberiacancode/reactuse";
 
 import { cn } from "@/lib/utils";
 
@@ -25,15 +27,17 @@ export function ReleaseVersions({ releases, latestReleaseId }: ReleaseVersionsPr
     ? activeId
     : releases[0]?.id;
 
-  useEffect(() => {
-    let frame: number | undefined;
+  const desktop = useMediaQuery("(min-width: 64rem)");
+  const frameRef = useRef<number | undefined>(undefined);
 
-    function updateActiveRelease() {
-      frame = undefined;
+  const scheduleUpdate = useCallback((): void => {
+    if (frameRef.current !== undefined) return;
+
+    frameRef.current = window.requestAnimationFrame(() => {
+      frameRef.current = undefined;
       const navigation = navigationRef.current;
       if (!navigation) return;
 
-      const desktop = window.matchMedia("(min-width: 64rem)").matches;
       const offset = desktop ? 40 : Math.max(136, navigation.offsetHeight + 20);
       let current = releases[0]?.id ?? null;
 
@@ -55,22 +59,21 @@ export function ReleaseVersions({ releases, latestReleaseId }: ReleaseVersionsPr
       }
 
       setActiveId(current);
-    }
+    });
+  }, [desktop, releases]);
 
-    function scheduleUpdate() {
-      if (frame === undefined) frame = window.requestAnimationFrame(updateActiveRelease);
-    }
+  useWindowEvent("scroll", scheduleUpdate, { passive: true });
+  useWindowEvent("resize", scheduleUpdate);
 
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
+  useEffect(() => {
     scheduleUpdate();
-
     return () => {
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      if (frameRef.current !== undefined) {
+        window.cancelAnimationFrame(frameRef.current);
+        frameRef.current = undefined;
+      }
     };
-  }, [releases]);
+  }, [scheduleUpdate]);
 
   return (
     <nav

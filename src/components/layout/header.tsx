@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import Link from "next/link";
 
@@ -8,6 +8,7 @@ import { Collapsible } from "@base-ui/react/collapsible";
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { useMediaQuery, useWindowEvent } from "@siberiacancode/reactuse";
 
 import { BrandLink } from "@/components/layout/brand-link";
 import { PageShell, pageShellClassName } from "@/components/layout/page-shell";
@@ -23,25 +24,20 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-        menuButtonRef.current?.focus();
-      }
-    }
-    const desktop = window.matchMedia("(width >= 800px)");
-    function onResize(event: MediaQueryListEvent) {
-      if (event.matches) setMenuOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    desktop.addEventListener("change", onResize);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      desktop.removeEventListener("change", onResize);
-    };
-  }, [menuOpen]);
+  const desktop = useMediaQuery("(width >= 800px)");
+
+  // Reset the mobile disclosure when entering desktop navigation.
+  if (desktop && menuOpen) setMenuOpen(false);
+
+  useWindowEvent(
+    "keydown",
+    (event: KeyboardEvent): void => {
+      if (!menuOpen || event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    },
+    { enabled: menuOpen },
+  );
 
   function closeMenu(): void {
     setMenuOpen(false);
