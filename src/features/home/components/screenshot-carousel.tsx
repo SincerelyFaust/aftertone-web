@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
@@ -19,12 +19,7 @@ type PhoneFrame = Readonly<{
   proximity: number;
 }>;
 
-type ClosestSlide = Readonly<{
-  index: number;
-  distance: number;
-}>;
-
-function getClosestSlide(viewport: HTMLElement, slides: readonly HTMLElement[]): ClosestSlide {
+function getClosestSlideIndex(viewport: HTMLElement, slides: readonly HTMLElement[]): number {
   const bounds = viewport.getBoundingClientRect();
   const center = bounds.left + bounds.width / 2;
 
@@ -41,21 +36,17 @@ function getClosestSlide(viewport: HTMLElement, slides: readonly HTMLElement[]):
     }
   }
 
-  return {
-    index: closestIndex,
-    distance: closestDistance,
-  };
+  return closestIndex;
 }
 
 export function ScreenshotCarousel() {
   const initialIndex = getScreenshotIndex("lyrics");
-  const waitingToCenter = useRef(false);
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "center",
     loop: true,
-    dragFree: true,
-    startIndex: initialIndex,
+    dragFree: "snap",
+    startSnap: initialIndex,
     duration: 20,
     breakpoints: {
       "(prefers-reduced-motion: reduce)": {
@@ -74,13 +65,13 @@ export function ScreenshotCarousel() {
       emblaApi.on("scroll", notify);
       emblaApi.on("select", notify);
       emblaApi.on("settle", notify);
-      emblaApi.on("reInit", notify);
+      emblaApi.on("reinit", notify);
 
       return () => {
         emblaApi.off("scroll", notify);
         emblaApi.off("select", notify);
         emblaApi.off("settle", notify);
-        emblaApi.off("reInit", notify);
+        emblaApi.off("reinit", notify);
       };
     },
     [emblaApi],
@@ -89,7 +80,7 @@ export function ScreenshotCarousel() {
   const getSnapshot = useCallback((): number => {
     if (!emblaApi) return initialIndex;
 
-    return getClosestSlide(emblaApi.rootNode(), emblaApi.slideNodes()).index;
+    return getClosestSlideIndex(emblaApi.rootNode(), emblaApi.slideNodes());
   }, [emblaApi, initialIndex]);
 
   const index = useSyncExternalStore(subscribe, getSnapshot, () => initialIndex);
@@ -103,21 +94,10 @@ export function ScreenshotCarousel() {
     const api = emblaApi;
     const viewport = api.rootNode();
 
-    let snapFrame: number | undefined;
-
-    function cancelCentering(): void {
-      waitingToCenter.current = false;
-
-      if (snapFrame === undefined) return;
-
-      cancelAnimationFrame(snapFrame);
-      snapFrame = undefined;
-    }
-
     function updatePhones(): void {
       const bounds = viewport.getBoundingClientRect();
       const center = bounds.left + bounds.width / 2;
-      const selectedIndex = api.selectedScrollSnap();
+      const selectedIndex = api.selectedSnap();
 
       const frames: readonly PhoneFrame[] = api.slideNodes().map((slide, slideIndex) => {
         const rect = slide.getBoundingClientRect();
@@ -141,91 +121,18 @@ export function ScreenshotCarousel() {
       }
     }
 
-    function centerClosestSlide(): void {
-      if (reducedMotion || !waitingToCenter.current) return;
-      if (snapFrame !== undefined) return;
-
-      snapFrame = requestAnimationFrame(() => {
-        snapFrame = undefined;
-
-        if (!waitingToCenter.current) return;
-
-        waitingToCenter.current = false;
-
-        const nearest = getClosestSlide(viewport, api.slideNodes());
-        const engine = api.internalEngine();
-
-        const remaining = Math.abs(engine.target.get() - engine.location.get());
-
-        if (nearest.distance > 1 || remaining > 1) {
-          api.scrollTo(nearest.index);
-        }
-      });
-    }
-
-    function checkMomentum(): void {
-      if (reducedMotion || !waitingToCenter.current) return;
-
-      const engine = api.internalEngine();
-      const velocity = Math.abs(engine.scrollBody.velocity());
-
-      const remaining = Math.abs(engine.target.get() - engine.location.get());
-
-      // Start centering before momentum has completely settled.
-      if (velocity <= 2 && remaining <= 24) {
-        centerClosestSlide();
-      }
-    }
-
-    function handleScroll(): void {
-      updatePhones();
-      checkMomentum();
-    }
-
-    function handleSettle(): void {
-      updatePhones();
-      centerClosestSlide();
-    }
-
-    function handleSelect(): void {
-      cancelCentering();
-      updatePhones();
-    }
-
-    function handleReInit(): void {
-      cancelCentering();
-      updatePhones();
-    }
-
-    function handlePointerDown(): void {
-      cancelCentering();
-    }
-
-    function handlePointerUp(): void {
-      if (reducedMotion) return;
-
-      waitingToCenter.current = true;
-      checkMomentum();
-    }
-
     updatePhones();
 
-    api.on("scroll", handleScroll);
-    api.on("settle", handleSettle);
-    api.on("select", handleSelect);
-    api.on("reInit", handleReInit);
-    api.on("pointerDown", handlePointerDown);
-    api.on("pointerUp", handlePointerUp);
+    api.on("scroll", updatePhones);
+    api.on("settle", updatePhones);
+    api.on("select", updatePhones);
+    api.on("reinit", updatePhones);
 
     return () => {
-      cancelCentering();
-
-      api.off("scroll", handleScroll);
-      api.off("settle", handleSettle);
-      api.off("select", handleSelect);
-      api.off("reInit", handleReInit);
-      api.off("pointerDown", handlePointerDown);
-      api.off("pointerUp", handlePointerUp);
+      api.off("scroll", updatePhones);
+      api.off("settle", updatePhones);
+      api.off("select", updatePhones);
+      api.off("reinit", updatePhones);
 
       for (const slide of api.slideNodes()) {
         const phone = slide.firstElementChild;
@@ -238,15 +145,10 @@ export function ScreenshotCarousel() {
     };
   }, [emblaApi, reducedMotion]);
 
-  function scrollTo(slideIndex: number): void {
-    waitingToCenter.current = false;
-    emblaApi?.scrollTo(slideIndex);
-  }
-
   function step(direction: -1 | 1): void {
     const nextIndex = (index + direction + screenshots.length) % screenshots.length;
 
-    scrollTo(nextIndex);
+    emblaApi?.goTo(nextIndex);
   }
 
   return (
@@ -267,7 +169,7 @@ export function ScreenshotCarousel() {
                 ? "border-brand-lime bg-brand-lime text-brand-ink hover:bg-brand-lime hover:text-brand-ink dark:hover:bg-brand-lime"
                 : "border-border bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted",
             )}
-            onClick={() => scrollTo(getScreenshotIndex(item.id))}
+            onClick={() => emblaApi?.goTo(getScreenshotIndex(item.id))}
           >
             {item.title}
           </Button>
@@ -309,7 +211,7 @@ export function ScreenshotCarousel() {
                         aria-label={`View ${item.title}`}
                         aria-current={selected ? "true" : undefined}
                         tabIndex={selected ? 0 : -1}
-                        onClick={() => scrollTo(slideIndex)}
+                        onClick={() => emblaApi?.goTo(slideIndex)}
                         className={cn(
                           "mx-auto block w-67.5 max-w-full rounded-[35px] max-[481px]:w-[min(70vw,245px)]",
                           selected ? "opacity-100" : "scale-[0.76] opacity-68",
