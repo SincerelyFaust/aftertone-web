@@ -9,6 +9,13 @@ export default defineConfig({
     domains: ["aftertone.marinhedes.com"],
     workersDev: true,
     previewUrls: true,
+    observability: {
+      logs: {
+        enabled: true,
+        invocationLogs: false,
+        persist: true,
+      },
+    },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
@@ -17,6 +24,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
+      GITHUB_RELEASES_TOKEN: bindings.secret(),
     },
   }),
 });

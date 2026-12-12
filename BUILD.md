@@ -27,7 +27,9 @@ cp .env.example .env.local
 
 For production, configure `GITHUB_RELEASES_TOKEN` as a runtime secret in the Cloudflare dashboard (Workers & Pages → aftertone-web → Settings → Variables and Secrets). Do the same for any preview environment that should use authenticated GitHub requests.
 
-Authentication is optional. Without a token, the service uses GitHub's unauthenticated rate limit. Keep real credentials server-side and out of Git.
+The secret binding is declared in `cloudflare.config.ts` and must have a value for deployment. For local development, `.env.local` is sufficient; a separate `.dev.vars` file is not needed. Without a local token, the service uses GitHub's unauthenticated rate limit. Keep real credentials server-side and out of Git.
+
+Check Worker live logs for `GitHub release refresh succeeded` or `GitHub release refresh failed` to verify the configured token, upstream rate limits and retry delays.
 
 ## Build
 
