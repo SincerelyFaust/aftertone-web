@@ -43,7 +43,7 @@ export default function Downloads() {
             >
               SideStore
             </a>
-            . Signing and periodic refresh are required.
+            . A free Apple Account requires refreshing signed apps every seven days.
           </p>
         </div>
       </header>

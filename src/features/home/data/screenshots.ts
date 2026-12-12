@@ -9,8 +9,14 @@ export const screenshots = [
   {
     id: "home",
     title: "Home",
-    description: "Return to the songs you were listening to.",
+    description: "Return to recently viewed songs and your personal library.",
     src: "/images/screenshots/home.webp",
+  },
+  {
+    id: "recent-searches",
+    title: "Recent searches",
+    description: "Revisit your search history and pick up where you left off.",
+    src: "/images/screenshots/recent-searches.webp",
   },
   {
     id: "search",
@@ -21,7 +27,7 @@ export const screenshots = [
   {
     id: "lyrics",
     title: "Lyrics",
-    description: "Read the lyrics and select the lines that stay with you.",
+    description: "Read lyrics and select the lines that stay with you.",
     src: "/images/screenshots/lyrics.webp",
   },
   {
@@ -33,19 +39,26 @@ export const screenshots = [
   {
     id: "share-studio",
     title: "Share Studio",
-    description: "Turn selected lyrics into a card to save or share.",
+    description:
+      "Personalise selected lyrics with eight layouts and colour palettes, then save or share.",
     src: "/images/screenshots/share-studio.webp",
   },
   {
     id: "settings",
     title: "Settings",
-    description: "Make Aftertone yours with appearance and language settings.",
+    description: "Make Aftertone yours with your preferred theme and language.",
     src: "/images/screenshots/settings.webp",
+  },
+  {
+    id: "backup-restore",
+    title: "Backup",
+    description: "Keep your personal library safe with backup and restore.",
+    src: "/images/screenshots/backup-restore.webp",
   },
   {
     id: "about",
     title: "About",
-    description: "Explore the project, app details and open-source licences.",
+    description: "View app information and open-source licences.",
     src: "/images/screenshots/about.webp",
   },
 ] as const satisfies readonly Screenshot[];

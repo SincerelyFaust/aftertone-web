@@ -6,7 +6,7 @@
   </picture>
   <br /><br />
   <p><em>Find your words in music.</em></p>
-  <p>The official open-source website for Aftertone. Built with vinext.</p>
+  <p>The official open-source website for Aftertone, featuring app previews, downloads and release history. Built with vinext.</p>
   <p>
     <a href="https://aftertone.marinhedes.com/download/android"><strong>Android (.apk)</strong></a> ·
     <a href="https://aftertone.marinhedes.com/download/ios"><strong>iOS (.ipa)</strong></a> ·

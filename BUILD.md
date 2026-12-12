@@ -39,7 +39,7 @@ Connect this repository to Cloudflare Workers Builds and use the following setti
 | Deploy command    | `pnpm run deploy`                             |
 | Preview command   | `pnpm exec vinext-cloudflare previews deploy` |
 | `NODE_VERSION`    | `26.13.0`                                     |
-| `PNPM_VERSION`    | `12.26.0`                                     |
+| `PNPM_VERSION`    | `12.29.0`                                     |
 
 The deploy command builds the application before deploying it, so a separate build command is not needed. Run `pnpm check` locally before pushing; Cloudflare reports build and deployment results but does not run these separate quality checks by default.
 

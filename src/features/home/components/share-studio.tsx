@@ -68,7 +68,7 @@ export function ShareStudio() {
         <PhonePreview
           src="/images/screenshots/share-studio.webp"
           sizes="(max-width: 481px) 220px, (max-width: 800px) 246px, 262px"
-          alt="Aftertone Share Studio editor showing a square lyric card preview, colour swatches, format and text size controls"
+          alt="Aftertone Share Studio editor showing a square lyric card preview, format and layout controls"
           className="w-70 max-w-full max-[800px]:w-65 max-[481px]:w-58.5"
         />
       </div>

@@ -21,8 +21,8 @@ export function PhonePreview({ src, alt, sizes, className, eager = false }: Phon
       <AppImage
         src={src}
         alt={alt}
-        width={1284}
-        height={2778}
+        width={1206}
+        height={2622}
         sizes={sizes}
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : "auto"}

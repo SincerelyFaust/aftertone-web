@@ -161,7 +161,7 @@ export function ScreenshotCarousel() {
               className={cn(
                 "flex touch-pan-y touch-pinch-zoom items-center",
                 !emblaApi &&
-                  "-translate-x-[calc(2.5*min(31vw,300px)-50%)] max-[481px]:translate-x-[-200%]",
+                  "-translate-x-[calc(3.5*min(31vw,300px)-50%)] max-[481px]:translate-x-[-300%]",
               )}
             >
               {screenshots.map((item, slideIndex) => {

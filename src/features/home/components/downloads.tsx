@@ -52,7 +52,7 @@ const platforms: readonly DownloadPlatform[] = [
         <Link href={externalRoutes.sidestore} className="text-primary underline underline-offset-3">
           SideStore
         </Link>
-        . Signing and periodic refresh are required.
+        . A free Apple Account requires refreshing signed apps every seven days.
       </>
     ),
     href: redirectRoutes.ios,

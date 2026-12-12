@@ -17,7 +17,7 @@ const features: readonly AboutFeature[] = [
     icon: LockSimpleIcon,
     title: "Personal by design.",
     description:
-      "Your library and search history stay on your device. No account needed. An internet connection is required to search and retrieve uncached lyrics.",
+      "Your library and search history stay on your device, with no account needed. Back up and restore your personal library whenever you need to.",
   },
   {
     icon: CodeIcon,
