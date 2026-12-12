@@ -15,6 +15,20 @@ pnpm install --no-frozen-lockfile
 
 The supplied lockfile contains only package-manager dependencies. Commit the complete `pnpm-lock.yaml` after installing the application dependencies; subsequent installs can use `pnpm install --frozen-lockfile`. Review any blocked dependency build scripts before approving them with `pnpm approve-builds`.
 
+## GitHub release API authentication
+
+Create a fine-grained GitHub personal access token for `SincerelyFaust/aftertone` with read-only Contents and Metadata permissions.
+
+For local development, copy `.env.example` to `.env.local` and set `GITHUB_RELEASES_TOKEN`:
+
+```bash
+cp .env.example .env.local
+```
+
+For production, configure `GITHUB_RELEASES_TOKEN` as a runtime secret in the Cloudflare dashboard (Workers & Pages → aftertone-web → Settings → Variables and Secrets). Do the same for any preview environment that should use authenticated GitHub requests.
+
+Authentication is optional. Without a token, the service uses GitHub's unauthenticated rate limit. Keep real credentials server-side and out of Git.
+
 ## Build
 
 Run the quality checks, build and preview the production website:
@@ -54,4 +68,4 @@ pnpm exec cf auth login
 pnpm deploy
 ```
 
-Verify the deployed website, including redirects, image loading, download statistics and the release history at `/download`.
+Verify the deployed website, including redirects, image loading, download statistics, the release history at `/download`, and the latest stable release at `/api/releases/latest`.

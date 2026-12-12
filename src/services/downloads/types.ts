@@ -58,9 +58,16 @@ export const releaseHistorySchema = z
       releases.some((release) => release.id === latestReleaseId && !release.prerelease),
   );
 
+export const latestReleaseSchema = z.object({
+  release: releaseSchema.refine((release) => !release.prerelease).nullable(),
+  updatedAt: dateStringSchema,
+  stale: z.boolean(),
+});
+
 export type DownloadCounts = z.infer<typeof downloadCountsSchema>;
 export type ReleaseAsset = z.infer<typeof releaseAssetSchema>;
 export type Release = z.infer<typeof releaseSchema>;
 export type ReleaseHistory = z.infer<typeof releaseHistorySchema>;
+export type LatestRelease = z.infer<typeof latestReleaseSchema>;
 export type DownloadPlatformId = "android" | "ios";
 export type DownloadsError = { error: string };

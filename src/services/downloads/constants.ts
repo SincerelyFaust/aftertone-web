@@ -1,12 +1,14 @@
 type DownloadCountsCache = Readonly<{
   freshSeconds: number;
   retrySeconds: number;
+  maxRetrySeconds: number;
   browserSeconds: number;
 }>;
 
 export const downloadCountsCache: DownloadCountsCache = {
   freshSeconds: 900,
   retrySeconds: 60,
+  maxRetrySeconds: 900,
   browserSeconds: 60,
 };
 

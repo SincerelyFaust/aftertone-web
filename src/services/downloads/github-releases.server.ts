@@ -2,6 +2,7 @@ import { Octokit } from "@octokit/rest";
 import { z } from "zod";
 
 import { downloadCountsCache } from "./constants.ts";
+import { describeGitHubFailure, githubRetryDelay } from "./github-retry.server.ts";
 import {
   type Release,
   type ReleaseAsset,
@@ -13,7 +14,6 @@ import {
 } from "./types.ts";
 
 const cacheDuration = downloadCountsCache.freshSeconds * 1000;
-const retryDelay = downloadCountsCache.retrySeconds * 1000;
 const repository = { owner: "SincerelyFaust", repo: "aftertone" } as const;
 
 const githubAssetSchema = z.object({
@@ -42,6 +42,11 @@ type ReleaseSnapshot = Omit<ReleaseHistory, "stale">;
 
 let cachedHistory: ReleaseSnapshot | undefined;
 let refreshAfter = 0;
+let consecutiveFailures = 0;
+
+export function releaseRetryAfterSeconds(): number {
+  return Math.max(downloadCountsCache.retrySeconds, Math.ceil((refreshAfter - Date.now()) / 1000));
+}
 
 function toReleaseAsset(asset: GitHubAsset): ReleaseAsset {
   return {
@@ -71,6 +76,7 @@ async function fetchReleaseHistory(): Promise<ReleaseSnapshot> {
   const releases = new Map<number, Release>();
   const signal = AbortSignal.timeout(8000);
   const octokit = new Octokit({
+    auth: process.env.GITHUB_RELEASES_TOKEN?.trim() || undefined,
     userAgent: "aftertone-web",
     request: {
       fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal }),
@@ -133,13 +139,32 @@ export async function getReleaseHistory(): Promise<ReleaseHistory> {
     };
   }
 
+  const previousHistory = cachedHistory;
+  const previousRefreshAfter = refreshAfter;
   try {
     const history = await fetchReleaseHistory();
     cachedHistory = history;
+    consecutiveFailures = 0;
     refreshAfter = Date.now() + cacheDuration;
     return { ...history, stale: false };
   } catch (error) {
-    refreshAfter = Date.now() + retryDelay;
+    // A concurrent request may have successfully refreshed the snapshot while
+    // this request was waiting. Do not mark that newer snapshot as stale.
+    if (cachedHistory && cachedHistory !== previousHistory) {
+      return { ...cachedHistory, stale: false };
+    }
+    const failure = describeGitHubFailure(error);
+    // Concurrent failures from the same refresh window count as one attempt.
+    if (refreshAfter === previousRefreshAfter) consecutiveFailures += 1;
+    const delay = githubRetryDelay(failure, consecutiveFailures);
+    refreshAfter = Math.max(refreshAfter, Date.now() + delay);
+    // Log only diagnostic metadata, never the error object or request headers.
+    // eslint-disable-next-line no-console -- server-side operational diagnostics
+    console.warn("GitHub release refresh failed", {
+      authenticated: Boolean(process.env.GITHUB_RELEASES_TOKEN?.trim()),
+      ...failure,
+      retrySeconds: releaseRetryAfterSeconds(),
+    });
     if (cachedHistory) return { ...cachedHistory, stale: true };
     throw error;
   }

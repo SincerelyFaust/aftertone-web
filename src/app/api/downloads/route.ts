@@ -1,5 +1,8 @@
 import { downloadCountsCache } from "@/services/downloads/constants";
-import { getReleaseHistory } from "@/services/downloads/github-releases.server";
+import {
+  getReleaseHistory,
+  releaseRetryAfterSeconds,
+} from "@/services/downloads/github-releases.server";
 import type { DownloadsError } from "@/services/downloads/types";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +13,7 @@ export async function GET(): Promise<Response> {
 
     return Response.json(counts, {
       headers: {
+        ...(stale ? { "Retry-After": String(releaseRetryAfterSeconds()) } : {}),
         "Cache-Control": stale
           ? `public, max-age=${downloadCountsCache.browserSeconds}, s-maxage=${downloadCountsCache.retrySeconds}`
           : `public, max-age=${downloadCountsCache.browserSeconds}, s-maxage=${downloadCountsCache.freshSeconds}, stale-while-revalidate=${downloadCountsCache.browserSeconds}`,
@@ -22,7 +26,7 @@ export async function GET(): Promise<Response> {
         status: 503,
         headers: {
           "Cache-Control": "no-store",
-          "Retry-After": String(downloadCountsCache.retrySeconds),
+          "Retry-After": String(releaseRetryAfterSeconds()),
         },
       },
     );
