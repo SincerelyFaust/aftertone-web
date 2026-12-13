@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
       permanent: true,
     },
     {
+      source: redirectRoutes.repositoryReleases,
+      destination: `${repository}/releases`,
+      permanent: true,
+    },
+    {
       source: redirectRoutes.android,
       destination: `${repository}/releases/latest/download/Aftertone.apk`,
       permanent: false,

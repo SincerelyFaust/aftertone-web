@@ -4,21 +4,20 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { AndroidLogoIcon } from "@phosphor-icons/react/dist/csr/AndroidLogo";
 import { AppleLogoIcon } from "@phosphor-icons/react/dist/csr/AppleLogo";
-import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 
 import { ActionAnchor } from "@/components/ui/action-link";
-import { ActivityIndicator } from "@/components/ui/activity-indicator";
-import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
+import { StatusMessage } from "@/components/ui/status-message";
 
 import { ReleaseNotes } from "@/features/downloads/components/release-notes";
 import { ReleaseVersions } from "@/features/downloads/components/release-versions";
 import { useReleaseHistory } from "@/features/downloads/hooks/useReleaseHistory";
 
-import { releaseAssetPath, sourceArchivePath } from "@/config/routes";
+import { redirectRoutes, releaseAssetPath, sourceArchivePath } from "@/config/routes";
 
 import type { Release, ReleaseAsset } from "@/services/downloads/types";
 
@@ -203,6 +202,7 @@ function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
 
 export function ReleaseHistory() {
   const { data, isPending, isError, isFetching, refetch } = useReleaseHistory();
+  const loading = !data && (isPending || isFetching);
   const initialAnchorHandled = useRef(false);
 
   // Release anchors are rendered after the query resolves, not during the initial page load.
@@ -224,52 +224,36 @@ export function ReleaseHistory() {
   }, [data]);
 
   return (
-    <section className="pt-12" aria-labelledby="release-history-title" aria-busy={isPending}>
+    <section className="pt-12" aria-labelledby="release-history-title" aria-busy={loading}>
       <h2 id="release-history-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
         Release history
       </h2>
-      {isPending ? (
+      {loading ? (
         <ReleaseHistorySkeleton />
       ) : !data ? (
-        <div className="mt-8 rounded-2xl border border-border p-6" role="status">
-          <h3 className="font-semibold">Release history is temporarily unavailable.</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            You can still use the download buttons above. Try loading the changelog again.
-          </p>
-          <Button
-            className="mt-4"
-            variant="outline"
-            onClick={() => void refetch()}
-            disabled={isFetching}
+        <StatusMessage
+          className="mt-8"
+          title="Couldn't load releases"
+          description="Something went wrong while loading the release history."
+          onRetry={() => void refetch()}
+        >
+          <a
+            href={redirectRoutes.repositoryReleases}
+            className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
           >
-            {isFetching ? (
-              <ActivityIndicator className="size-4.5" label="Retrying" />
-            ) : (
-              <ArrowClockwiseIcon size={18} aria-hidden="true" />
-            )}{" "}
-            {isFetching ? "Retrying…" : "Try again"}
-          </Button>
-        </div>
+            View on GitHub <ArrowUpRightIcon size={14} aria-hidden="true" />
+          </a>
+        </StatusMessage>
       ) : (
         <>
-          {(data.stale || isError) && (
-            <p role="status" className="mt-4 text-sm text-muted-foreground">
-              Showing the last available release information.{" "}
-              <button
-                type="button"
-                className="text-primary underline underline-offset-3"
-                onClick={() => void refetch()}
-                disabled={isFetching}
-              >
-                {isFetching ? (
-                  <span className="inline-flex items-center gap-1">
-                    <ActivityIndicator className="size-3.5" label="Refreshing" /> Refreshing…
-                  </span>
-                ) : (
-                  "Refresh"
-                )}
-              </button>
-            </p>
+          {!isFetching && (data.stale || isError) && (
+            <StatusMessage
+              className="mt-4"
+              title="Showing last available releases"
+              compact
+              onRetry={() => void refetch()}
+              retryLabel="Refresh"
+            />
           )}
           {releases.length === 0 ? (
             <p className="mt-8 text-muted-foreground">No releases have been published yet.</p>

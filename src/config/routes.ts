@@ -24,6 +24,7 @@ export const navigationLinks: readonly NavigationLink[] = [
 
 export const redirectRoutes = {
   repository: "/github",
+  repositoryReleases: "/github/releases",
   android: "/download/android",
   ios: "/download/ios",
   releaseAssetBase: "/download/releases",
