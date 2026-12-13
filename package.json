@@ -1,6 +1,6 @@
 {
   "name": "aftertone-web",
-  "description": "The official Aftertone landing page",
+  "description": "The official website for Aftertone, featuring app previews, downloads and release history.",
   "version": "0.1.0",
   "private": true,
   "scripts": {

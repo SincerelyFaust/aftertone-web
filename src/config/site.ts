@@ -31,7 +31,7 @@ export const site = {
   title: "Aftertone | Find your words in music.",
   url: "https://aftertone.marinhedes.com",
   description:
-    "Discover songs, save meaningful lyrics and create shareable lyric cards. An open-source app for Android and iOS.",
+    "An open-source lyrics app for discovering songs, saving meaningful lyrics, and creating shareable lyric cards.",
   language: "en",
   locale: "en_US",
   themeColor: "#101113",
