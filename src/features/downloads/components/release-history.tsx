@@ -11,6 +11,7 @@ import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 import { ActionAnchor } from "@/components/ui/action-link";
 import { ActivityIndicator } from "@/components/ui/activity-indicator";
 import { Button } from "@/components/ui/button";
+import { CountUp } from "@/components/ui/count-up";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
 
 import { ReleaseNotes } from "@/features/downloads/components/release-notes";
@@ -118,7 +119,7 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
         <p className="mt-1 text-xs text-muted-foreground">
           {formatSize(asset.size)} ·{" "}
           <span className="font-medium tabular-nums">
-            {numberFormat.format(asset.downloadCount)}{" "}
+            <CountUp to={asset.downloadCount} />{" "}
             {asset.downloadCount === 1 ? "download" : "downloads"}
           </span>
         </p>

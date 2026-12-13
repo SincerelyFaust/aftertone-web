@@ -1,10 +1,8 @@
 "use client";
 
-import { ActivityIndicator } from "@/components/ui/activity-indicator";
+import { CountUp } from "@/components/ui/count-up";
 
 import { useReleaseHistory } from "@/features/downloads/hooks/useReleaseHistory";
-
-const numberFormat = new Intl.NumberFormat("en-US");
 
 export function ReleaseSummary() {
   const { data, isPending } = useReleaseHistory();
@@ -15,26 +13,21 @@ export function ReleaseSummary() {
   const releases = data?.releases.length;
 
   return (
-    <div className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+    <div
+      aria-busy={isPending}
+      className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground"
+    >
       <div className="flex items-center gap-1">
-        {downloads === undefined ? (
-          <ActivityIndicator className="size-4" label="Loading total app downloads" />
-        ) : (
-          <strong className="font-semibold text-primary tabular-nums">
-            {numberFormat.format(downloads)}
-          </strong>
-        )}
+        <strong className="font-semibold text-primary tabular-nums">
+          <CountUp to={downloads} />
+        </strong>
         <span>total app {downloads === 1 ? "download" : "downloads"}</span>
       </div>
       <span aria-hidden="true">·</span>
       <div className="flex items-center gap-1">
-        {releases === undefined ? (
-          <ActivityIndicator className="size-4" label="Loading release count" />
-        ) : (
-          <strong className="font-semibold text-primary tabular-nums">
-            {numberFormat.format(releases)}
-          </strong>
-        )}
+        <strong className="font-semibold text-primary tabular-nums">
+          <CountUp to={releases} />
+        </strong>
         <span>{releases === 1 ? "release" : "releases"}</span>
       </div>
     </div>
