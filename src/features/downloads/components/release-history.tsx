@@ -122,7 +122,7 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
             {asset.downloadCount === 1 ? "download" : "downloads"}
           </span>
         </p>
-        {asset.digest && (
+        {(android || ios) && asset.digest && (
           <details className="mt-2 text-xs text-muted-foreground">
             <summary className="cursor-pointer hover:text-primary">Checksum</summary>
             <code className="mt-1 block wrap-anywhere select-all">{asset.digest}</code>
