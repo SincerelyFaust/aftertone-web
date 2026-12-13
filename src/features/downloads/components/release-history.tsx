@@ -8,6 +8,7 @@ import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
+import { toast } from "sonner";
 
 import { ActionAnchor } from "@/components/ui/action-link";
 import { Button } from "@/components/ui/button";
@@ -104,16 +105,22 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
   const platform = android ? "Android" : ios ? "iOS" : null;
   const Icon = android ? AndroidLogoIcon : ios ? AppleLogoIcon : FileIcon;
   const checksum = (android || ios) && asset.digest ? asset.digest.replace(/^sha256:/i, "") : null;
-  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const [copyFailed, setCopyFailed] = useState(false);
 
   async function copyChecksum() {
     if (!checksum) return;
 
     try {
       await navigator.clipboard.writeText(checksum);
-      setCopyStatus("copied");
+      setCopyFailed(false);
+      toast.success("Checksum copied to clipboard", { id: "checksum" });
     } catch {
-      setCopyStatus("failed");
+      setCopyFailed(true);
+      toast.error("Couldn't copy checksum", {
+        id: "checksum",
+        description: "Try copying it manually.",
+        duration: 6000,
+      });
     }
   }
 
@@ -153,20 +160,15 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
                 aria-label={`Copy checksum for ${asset.name}`}
                 onClick={() => void copyChecksum()}
               >
-                {copyStatus === "copied" ? "Checksum copied" : "Checksum"}
+                Checksum
                 <CopyIcon aria-hidden="true" />
               </Button>
             </span>
           )}
         </div>
-        {checksum && (
-          <span role="status" className="sr-only">
-            {copyStatus === "copied" ? "Checksum copied." : ""}
-          </span>
-        )}
-        {checksum && copyStatus === "failed" && (
+        {checksum && copyFailed && (
           <div className="mt-2 text-xs text-muted-foreground">
-            <p role="status">Couldn't copy. Select the checksum to copy it manually.</p>
+            <p>Select the checksum to copy it manually.</p>
             <code className="mt-1 block wrap-anywhere select-all">{checksum}</code>
           </div>
         )}
