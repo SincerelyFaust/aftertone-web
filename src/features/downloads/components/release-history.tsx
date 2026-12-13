@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { AndroidLogoIcon } from "@phosphor-icons/react/dist/csr/AndroidLogo";
 import { AppleLogoIcon } from "@phosphor-icons/react/dist/csr/AppleLogo";
 import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 
 import { ActionAnchor } from "@/components/ui/action-link";
+import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
@@ -64,19 +66,20 @@ function ReleaseHistorySkeleton() {
           </div>
         </Skeleton>
         <h4 className="mt-8 mb-3 text-lg font-semibold tracking-tight">Release files</h4>
-        <div className="rounded-2xl border border-surface-border bg-surface-section">
+        <div className="@container rounded-2xl border border-surface-border bg-surface-section">
           <Skeleton label="Loading release files">
             {Array.from({ length: 2 }, (_, index) => (
               <div
                 key={index}
-                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border p-3 last:border-b-0 sm:flex sm:gap-4 sm:p-4"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-b border-border p-3 last:border-b-0 @lg:grid-cols-[auto_minmax(0,1fr)_auto] @lg:items-center @lg:gap-4 @lg:p-4"
               >
-                <SkeletonBlock className="size-11 shrink-0 rounded-xl" />
-                <div className="min-w-0 flex-1 space-y-2">
+                <SkeletonBlock className="size-10 shrink-0 rounded-xl @lg:size-11" />
+                <div className="min-w-0 space-y-2">
                   <SkeletonBlock className="h-4 w-48 max-w-full" />
-                  <SkeletonBlock className="h-3 w-28 max-w-full" />
+                  <SkeletonBlock className="h-3 w-28 max-w-full @min-[40rem]:w-52" />
+                  <SkeletonBlock className="h-3 w-20 max-w-full @min-[40rem]:hidden" />
                 </div>
-                <SkeletonBlock className="col-start-2 h-10.5 w-28 justify-self-start rounded-full sm:ml-auto" />
+                <SkeletonBlock className="col-start-2 h-10.5 w-full rounded-full @lg:col-start-auto @lg:w-28" />
               </div>
             ))}
           </Skeleton>
@@ -100,12 +103,26 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
   const ios = name.endsWith(".ipa");
   const platform = android ? "Android" : ios ? "iOS" : null;
   const Icon = android ? AndroidLogoIcon : ios ? AppleLogoIcon : FileIcon;
+  const checksum = (android || ios) && asset.digest ? asset.digest.replace(/^sha256:/i, "") : null;
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+
+  async function copyChecksum() {
+    if (!checksum) return;
+
+    try {
+      await navigator.clipboard.writeText(checksum);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  }
+
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 border-b border-border p-3 last:border-b-0 sm:flex sm:gap-4 sm:p-4">
-      <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-surface-panel text-primary">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 border-b border-border p-3 last:border-b-0 @lg:grid-cols-[auto_minmax(0,1fr)_auto] @lg:items-center @lg:gap-4 @lg:p-4">
+      <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-panel text-primary @lg:size-11">
         <Icon size={25} aria-hidden="true" />
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         <p className="text-base font-semibold tracking-tight wrap-anywhere">
           {platform ? (
             <>
@@ -115,18 +132,43 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
             asset.name
           )}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {formatSize(asset.size)} ·{" "}
-          <span className="font-medium tabular-nums">
-            <CountUp to={asset.downloadCount} />{" "}
-            {asset.downloadCount === 1 ? "download" : "downloads"}
+        <div className="mt-1 flex flex-col items-start gap-1 text-xs text-muted-foreground @min-[40rem]:flex-row @min-[40rem]:flex-wrap @min-[40rem]:items-center">
+          <span className="min-w-0 wrap-anywhere">
+            {formatSize(asset.size)} ·{" "}
+            <span className="font-medium tabular-nums">
+              <CountUp to={asset.downloadCount} />{" "}
+              {asset.downloadCount === 1 ? "download" : "downloads"}
+            </span>
           </span>
-        </p>
-        {(android || ios) && asset.digest && (
-          <details className="mt-2 text-xs text-muted-foreground">
-            <summary className="cursor-pointer hover:text-primary">Checksum</summary>
-            <code className="mt-1 block wrap-anywhere select-all">{asset.digest}</code>
-          </details>
+          {checksum && (
+            <span className="inline-flex max-w-full items-center gap-1">
+              <span className="hidden @min-[40rem]:inline" aria-hidden="true">
+                ·
+              </span>
+              <Button
+                type="button"
+                variant="link"
+                size="xs"
+                className="h-auto max-w-full rounded-sm p-0 text-left whitespace-normal"
+                aria-label={`Copy checksum for ${asset.name}`}
+                onClick={() => void copyChecksum()}
+              >
+                {copyStatus === "copied" ? "Checksum copied" : "Checksum"}
+                <CopyIcon aria-hidden="true" />
+              </Button>
+            </span>
+          )}
+        </div>
+        {checksum && (
+          <span role="status" className="sr-only">
+            {copyStatus === "copied" ? "Checksum copied." : ""}
+          </span>
+        )}
+        {checksum && copyStatus === "failed" && (
+          <div className="mt-2 text-xs text-muted-foreground">
+            <p role="status">Couldn't copy. Select the checksum to copy it manually.</p>
+            <code className="mt-1 block wrap-anywhere select-all">{checksum}</code>
+          </div>
         )}
       </div>
       <ActionAnchor
@@ -134,9 +176,9 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
         variant="outline"
         size="small"
         aria-label={`Download ${asset.name}`}
-        className="col-start-2 justify-self-start sm:ml-auto"
+        className="col-start-2 w-full min-w-0 gap-2 px-2 whitespace-normal @lg:col-start-auto @lg:w-auto @lg:gap-3 @lg:px-4.75 @lg:whitespace-nowrap"
       >
-        Download <ArrowDownIcon size={17} aria-hidden="true" />
+        Download <ArrowDownIcon size={17} className="shrink-0" aria-hidden="true" />
       </ActionAnchor>
     </div>
   );
@@ -180,9 +222,9 @@ function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
       </div>
       <h4 className="mt-8 mb-3 text-lg font-semibold tracking-tight">Release files</h4>
       {release.assets.length ? (
-        <div className="rounded-2xl border border-surface-border bg-surface-section">
+        <div className="@container rounded-2xl border border-surface-border bg-surface-section">
           {release.assets.map((asset) => (
-            <ReleaseAssetRow key={asset.id} asset={asset} />
+            <ReleaseAssetRow key={`${asset.id}:${asset.digest ?? ""}`} asset={asset} />
           ))}
         </div>
       ) : (
