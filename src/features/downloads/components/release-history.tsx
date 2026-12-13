@@ -113,11 +113,10 @@ function ReleaseAssetRow({ asset }: ReleaseAssetRowProps) {
     try {
       await navigator.clipboard.writeText(checksum);
       setCopyFailed(false);
-      toast.success("Checksum copied to clipboard", { id: "checksum" });
+      toast.success("Checksum copied to clipboard");
     } catch {
       setCopyFailed(true);
       toast.error("Couldn't copy checksum", {
-        id: "checksum",
         description: "Try copying it manually.",
         duration: 6000,
       });

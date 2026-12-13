@@ -16,6 +16,8 @@ export function Toaster() {
       position="bottom-right"
       duration={3000}
       closeButton
+      visibleToasts={3}
+      gap={8}
       className="font-sans!"
       mobileOffset={{ left: 16, right: 16, bottom: "max(1rem, env(safe-area-inset-bottom))" }}
       icons={{
