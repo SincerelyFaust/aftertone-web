@@ -28,7 +28,8 @@
   --color-brand-lime: var(--brand-lime);
   --color-brand-ink: var(--brand-ink);
   --color-skeleton: var(--skeleton);
-  --animate-loading-pulse: loading-pulse 1700ms ease-in-out infinite;
+  --animate-content-reveal: content-reveal 200ms ease-out;
+  --animate-loading-pulse: loading-pulse 1800ms ease-in-out infinite;
   --animate-activity-bar: activity-bar 900ms linear infinite;
   --font-sans: Inter, Arial, Helvetica, sans-serif;
 
@@ -38,7 +39,7 @@
       opacity: 1;
     }
     50% {
-      opacity: 0.55;
+      opacity: 0.72;
     }
   }
 
@@ -82,6 +83,15 @@
     100% {
       transform: scaleY(0.58);
     }
+  }
+}
+
+@keyframes content-reveal {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 1;
   }
 }
 

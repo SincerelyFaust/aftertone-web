@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { ActionAnchor } from "@/components/ui/action-link";
 import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
+import { LoadingContent } from "@/components/ui/loading-content";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
 import { StatusMessage } from "@/components/ui/status-message";
 
@@ -39,16 +40,23 @@ function ReleaseHistorySkeleton() {
     <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
       <div className="border-b border-border py-3 lg:border-b-0 lg:py-0">
         <p className="mb-2 px-2 text-xs font-medium text-muted-foreground lg:mb-3">Versions</p>
-        <Skeleton className="p-1" label="Loading versions">
-          <div className="flex items-center gap-3 px-2 py-2 lg:items-start">
-            <SkeletonBlock className="size-2 shrink-0 rounded-full lg:mt-1.5" />
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2">
-                <SkeletonBlock className="h-4 w-12" />
-                <SkeletonBlock className="h-3 w-9" />
+        <Skeleton className="overflow-hidden p-1" label="Loading versions">
+          <div className="flex gap-3 lg:flex-col lg:gap-0">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div
+                key={index}
+                className="flex shrink-0 items-center gap-3 px-2 py-2 lg:items-start"
+              >
+                <SkeletonBlock className="size-2 shrink-0 rounded-full lg:mt-1.5" />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <SkeletonBlock className="h-4 w-12" />
+                    {index === 0 && <SkeletonBlock className="h-3 w-9" />}
+                  </div>
+                  <SkeletonBlock className="hidden h-3 w-20 lg:block" />
+                </div>
               </div>
-              <SkeletonBlock className="hidden h-3 w-20 lg:block" />
-            </div>
+            ))}
           </div>
         </Skeleton>
       </div>
@@ -271,52 +279,54 @@ export function ReleaseHistory() {
       <h2 id="release-history-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
         Release history
       </h2>
-      {loading ? (
-        <ReleaseHistorySkeleton />
-      ) : !data ? (
-        <StatusMessage
-          className="mt-8"
-          title="Couldn't load releases"
-          description="Something went wrong while loading the release history."
-          onRetry={() => void refetch()}
-        >
-          <a
-            href={redirectRoutes.repositoryReleases}
-            className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+      <LoadingContent loading={loading}>
+        {loading ? (
+          <ReleaseHistorySkeleton />
+        ) : !data ? (
+          <StatusMessage
+            className="mt-8"
+            title="Couldn't load releases"
+            description="Something went wrong while loading the release history."
+            onRetry={() => void refetch()}
           >
-            View on GitHub <ArrowUpRightIcon size={14} aria-hidden="true" />
-          </a>
-        </StatusMessage>
-      ) : (
-        <>
-          {!isFetching && (data.stale || isError) && (
-            <StatusMessage
-              className="mt-4"
-              title="Showing last available releases"
-              compact
-              onRetry={() => void refetch()}
-              retryLabel="Refresh"
-            />
-          )}
-          {releases.length === 0 ? (
-            <p className="mt-8 text-muted-foreground">No releases have been published yet.</p>
-          ) : (
-            <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
-              <ReleaseVersions releases={releases} latestReleaseId={data.latestReleaseId} />
-              <div className="min-w-0 space-y-10 lg:border-l lg:border-border lg:pl-10">
-                {releases.map((release) => (
-                  <ReleaseEntry
-                    key={release.id}
-                    release={release}
-                    releases={releases}
-                    latest={release.id === data.latestReleaseId}
-                  />
-                ))}
+            <a
+              href={redirectRoutes.repositoryReleases}
+              className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+            >
+              View on GitHub <ArrowUpRightIcon size={14} aria-hidden="true" />
+            </a>
+          </StatusMessage>
+        ) : (
+          <>
+            {!isFetching && (data.stale || isError) && (
+              <StatusMessage
+                className="mt-4"
+                title="Showing last available releases"
+                compact
+                onRetry={() => void refetch()}
+                retryLabel="Refresh"
+              />
+            )}
+            {releases.length === 0 ? (
+              <p className="mt-8 text-muted-foreground">No releases have been published yet.</p>
+            ) : (
+              <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+                <ReleaseVersions releases={releases} latestReleaseId={data.latestReleaseId} />
+                <div className="min-w-0 space-y-10 lg:border-l lg:border-border lg:pl-10">
+                  {releases.map((release) => (
+                    <ReleaseEntry
+                      key={release.id}
+                      release={release}
+                      releases={releases}
+                      latest={release.id === data.latestReleaseId}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </>
-      )}
+            )}
+          </>
+        )}
+      </LoadingContent>
     </section>
   );
 }
