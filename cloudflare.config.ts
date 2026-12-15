@@ -8,7 +8,7 @@ export default defineConfig({
     compatibilityFlags: ["nodejs_compat"],
     domains: ["aftertone.marinhedes.com"],
     workersDev: true,
-    previewUrls: true,
+    previewUrls: false,
     observability: {
       logs: {
         enabled: true,
