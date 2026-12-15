@@ -58,15 +58,22 @@ export function StatusMessage({
         className,
       )}
     >
-      <WarningCircleIcon className="mb-4 size-9 text-muted-foreground" aria-hidden="true" />
+      <div className="mb-5 grid size-23 place-items-center rounded-full bg-destructive/10 text-destructive dark:bg-destructive/15">
+        <WarningCircleIcon className="size-11" aria-hidden="true" />
+      </div>
       <div className="max-w-md" role="status">
-        <p className="text-xl font-semibold tracking-tight">{title}</p>
+        <p className="text-xl font-bold tracking-tight">{title}</p>
         {description && (
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
         )}
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-        <Button type="button" size="lg" className="h-10.5 gap-2 px-4.75 text-sm" onClick={onRetry}>
+        <Button
+          type="button"
+          size="lg"
+          className="min-h-12 gap-2 rounded-[13px] px-5 text-sm font-bold"
+          onClick={onRetry}
+        >
           <ArrowClockwiseIcon className="size-4" aria-hidden="true" />
           {retryLabel}
         </Button>

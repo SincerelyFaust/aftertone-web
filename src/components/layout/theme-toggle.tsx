@@ -99,7 +99,7 @@ export function ThemeToggle({ variant = "icon" }: ThemeToggleProps) {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner align="end" sideOffset={8} className={isRow ? "z-70" : "z-60"}>
-          <Menu.Popup className="min-w-36 rounded-xl border border-border bg-card p-1 text-sm text-card-foreground shadow-lg outline-none">
+          <Menu.Popup className="min-w-36 rounded-[10px] border border-surface-border bg-surface-panel p-1 text-sm text-foreground shadow-md outline-none">
             <Menu.RadioGroup value={selectedTheme} onValueChange={changeTheme}>
               {options.map(({ value, label, icon: Icon }) => (
                 <Menu.RadioItem
