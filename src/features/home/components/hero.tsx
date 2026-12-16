@@ -105,7 +105,7 @@ export function Hero() {
       <div className="relative min-h-full min-w-0 max-[800px]:min-h-122.5 max-[481px]:min-h-105">
         <div className="absolute top-8.5 left-1/2 w-[min(94%,365px)] translate-x-[-49%] rotate-9 max-[1101px]:top-17.5 max-[1101px]:w-[min(105%,325px)] max-[800px]:top-5.75 max-[800px]:w-67.5 max-[800px]:-translate-x-1/2 max-[800px]:rotate-7 max-[481px]:w-57.5">
           <PhonePreview
-            src="/images/screenshots/lyrics.webp"
+            screenshot="lyrics"
             sizes="(max-width: 481px) 216px, (max-width: 800px) 252px, (max-width: 1101px) 307px, 347px"
             alt="Aftertone lyrics reader with selected lines ready to turn into a lyric card"
             className="rounded-[43px] p-2.25 shadow-[0_0_0_2px_#242820,15px_35px_70px_#0007,inset_0_0_0_2px_#151714] max-[481px]:rounded-4xl max-[481px]:p-1.75 [&_img]:rounded-[34px] max-[481px]:[&_img]:rounded-3xl"

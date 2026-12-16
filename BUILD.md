@@ -31,6 +31,31 @@ The secret binding is declared in `cloudflare.config.ts` and must have a value f
 
 Check Worker live logs for `GitHub release refresh succeeded` or `GitHub release refresh failed` to verify the configured token, upstream rate limits and retry delays.
 
+## Update app screenshots
+
+The app showcase is maintained here, not in the Flutter repository. Capture matching light and dark iOS screenshots in English (UK) from the exact published Aftertone release commit, following the Flutter repository's [capture instructions](https://github.com/SincerelyFaust/aftertone/blob/main/BUILD.md#capture-screenshots). Record the source commit with the capture set; check that both About screens match the intended version and build number.
+
+Install Google's WebP command-line tools on macOS:
+
+```bash
+brew install webp
+```
+
+From the website repository root, convert the preserved capture directory (adjust the path to your copy):
+
+```bash
+CAPTURES="$HOME/Downloads/aftertone-screenshots/ios"
+for theme in light dark; do
+  mkdir -p "public/images/screenshots/$theme"
+  for image in "$CAPTURES/$theme/en_GB/"*.png; do
+    name="$(basename "$image" .png)"
+    cwebp -z 9 -exact "$image" -o "public/images/screenshots/$theme/$name.webp"
+  done
+done
+```
+
+Keep both themes complete, with matching filenames and the original 1206 × 2622 dimensions. If the capture resolution changes, update the intrinsic dimensions in `PhonePreview`. Inspect the screenshots visually and verify the hero, carousel and Share Studio in light, dark and system themes. Theme selection uses the site's resolved colour theme, not just the operating system preference.
+
 ## Build
 
 Run the quality checks, build and preview the production website:

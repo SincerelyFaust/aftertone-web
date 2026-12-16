@@ -16,7 +16,7 @@ const steps = [
   {
     title: "Make them yours",
     description:
-      "Explore eight layouts, eight colour palettes and three formats. Adjust text size, style and album attribution.",
+      "Explore different layouts, colour palettes and formats. Adjust text size, style and album attribution.",
   },
   {
     title: "Save or share",
@@ -66,7 +66,7 @@ export function ShareStudio() {
       </div>
       <div className="flex min-w-0 items-center justify-center">
         <PhonePreview
-          src="/images/screenshots/share-studio.webp"
+          screenshot="share-studio"
           sizes="(max-width: 481px) 220px, (max-width: 800px) 246px, 262px"
           alt="Aftertone Share Studio editor showing a square lyric card preview, format and layout controls"
           className="w-70 max-w-full max-[800px]:w-65 max-[481px]:w-58.5"

@@ -117,7 +117,6 @@ export function ScreenshotCarousel() {
         if (!(phone instanceof HTMLButtonElement)) continue;
 
         phone.style.scale = String(0.76 + 0.24 * proximity);
-        phone.style.opacity = String(0.68 + 0.32 * proximity);
       }
     }
 
@@ -140,7 +139,6 @@ export function ScreenshotCarousel() {
         if (!(phone instanceof HTMLButtonElement)) continue;
 
         phone.style.removeProperty("scale");
-        phone.style.removeProperty("opacity");
       }
     };
   }, [emblaApi, reducedMotion]);
@@ -177,58 +175,58 @@ export function ScreenshotCarousel() {
       </div>
 
       <div className="relative mx-auto max-w-225 bg-[radial-gradient(ellipse_at_center,var(--hero-glow),transparent_70%)]">
-        <div className="mask-[linear-gradient(to_bottom,black_calc(100%-1.75rem),transparent)]">
-          <div className="overflow-hidden mask-[linear-gradient(to_right,transparent,black_12%,black_88%,transparent)] mask-size-[100%_100%] mask-center mask-no-repeat">
-            <div
-              ref={emblaRef}
-              className="overflow-hidden pt-3 pb-7"
-              role="region"
-              aria-roledescription="carousel"
-              aria-label="App screenshots"
-            >
-              <div
-                className={cn(
-                  "flex touch-pan-y touch-pinch-zoom items-center",
-                  !emblaApi &&
-                    "-translate-x-[calc(3.5*min(31vw,300px)-50%)] max-[481px]:translate-x-[-300%]",
-                )}
-              >
-                {screenshots.map((item, slideIndex) => {
-                  const selected = index === slideIndex;
+        <div
+          ref={emblaRef}
+          className={cn(
+            "overflow-hidden pt-3 pb-12",
+            "mask-[linear-gradient(to_right,transparent,rgb(0_0_0/0.22)_5%,rgb(0_0_0/0.75)_12%,black_20%,black_80%,rgb(0_0_0/0.75)_88%,rgb(0_0_0/0.22)_95%,transparent)]",
+            "max-[481px]:mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]",
+          )}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="App screenshots"
+        >
+          <div
+            className={cn(
+              "flex touch-pan-y touch-pinch-zoom items-center",
+              !emblaApi &&
+                "-translate-x-[calc(3.5*min(31vw,300px)-50%)] max-[481px]:translate-x-[-300%]",
+            )}
+          >
+            {screenshots.map((item, slideIndex) => {
+              const selected = index === slideIndex;
 
-                  const adjacent =
-                    (slideIndex - index + screenshots.length) % screenshots.length === 1 ||
-                    (index - slideIndex + screenshots.length) % screenshots.length === 1;
+              const adjacent =
+                (slideIndex - index + screenshots.length) % screenshots.length === 1 ||
+                (index - slideIndex + screenshots.length) % screenshots.length === 1;
 
-                  return (
-                    <div
-                      key={item.id}
-                      className="min-w-0 flex-none basis-[min(31vw,300px)] px-2 max-[481px]:basis-full"
-                      inert={!selected && !adjacent}
-                    >
-                      <button
-                        type="button"
-                        aria-label={`View ${item.title}`}
-                        aria-current={selected ? "true" : undefined}
-                        tabIndex={selected ? 0 : -1}
-                        onClick={() => emblaApi?.goTo(slideIndex)}
-                        className={cn(
-                          "mx-auto block w-67.5 max-w-full rounded-[35px] max-[481px]:w-[min(70vw,245px)]",
-                          selected ? "opacity-100" : "scale-[0.76] opacity-68",
-                        )}
-                      >
-                        <PhonePreview
-                          src={item.src}
-                          alt={`Aftertone ${item.title} screen`}
-                          sizes="(max-width: 481px) 70vw, 270px"
-                          eager={selected}
-                        />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+              return (
+                <div
+                  key={item.id}
+                  className="min-w-0 flex-none basis-[min(31vw,300px)] px-2 max-[481px]:basis-full"
+                  inert={!selected && !adjacent}
+                >
+                  <button
+                    type="button"
+                    aria-label={`View ${item.title}`}
+                    aria-current={selected ? "true" : undefined}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => emblaApi?.goTo(slideIndex)}
+                    className={cn(
+                      "mx-auto block w-67.5 max-w-full rounded-[35px] max-[481px]:w-[min(70vw,245px)]",
+                      !selected && "scale-[0.76]",
+                    )}
+                  >
+                    <PhonePreview
+                      screenshot={item.id}
+                      alt={`Aftertone ${item.title} screen`}
+                      sizes="(max-width: 481px) 70vw, 270px"
+                      eager={selected}
+                    />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

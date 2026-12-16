@@ -1,16 +1,26 @@
 import { AppImage } from "@/components/ui/app-image";
 
+import type { ScreenshotId } from "@/features/home/data/screenshots";
+
 import { cn } from "@/lib/utils";
 
 type PhonePreviewProps = {
-  src: string;
+  screenshot: ScreenshotId;
   alt: string;
   sizes: string;
   className?: string;
   eager?: boolean;
 };
 
-export function PhonePreview({ src, alt, sizes, className, eager = false }: PhonePreviewProps) {
+const themes = ["light", "dark"] as const;
+
+export function PhonePreview({
+  screenshot,
+  alt,
+  sizes,
+  className,
+  eager = false,
+}: PhonePreviewProps) {
   return (
     <div
       className={cn(
@@ -18,16 +28,22 @@ export function PhonePreview({ src, alt, sizes, className, eager = false }: Phon
         className,
       )}
     >
-      <AppImage
-        src={src}
-        alt={alt}
-        width={1206}
-        height={2622}
-        sizes={sizes}
-        loading={eager ? "eager" : "lazy"}
-        fetchPriority={eager ? "high" : "auto"}
-        className="block h-auto w-full bg-brand-ink"
-      />
+      {themes.map((theme) => (
+        <AppImage
+          key={theme}
+          src={`/images/screenshots/${theme}/${screenshot}.webp`}
+          alt={alt}
+          width={1206}
+          height={2622}
+          sizes={sizes}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
+          className={cn(
+            "h-auto w-full bg-background",
+            theme === "light" ? "block dark:hidden" : "hidden dark:block",
+          )}
+        />
+      ))}
     </div>
   );
 }
