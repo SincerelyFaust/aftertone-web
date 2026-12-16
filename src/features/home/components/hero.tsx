@@ -47,7 +47,7 @@ export function Hero() {
       headingId="hero-title"
       layout="split"
       spacing="custom"
-      className="relative isolate overflow-hidden [background:radial-gradient(ellipse_at_86%_60%,var(--hero-glow),transparent_58%),var(--background)]"
+      className="relative isolate [background:radial-gradient(ellipse_at_86%_60%,var(--hero-glow),transparent_58%),var(--background)] [clip-path:inset(-8rem_0_0)]"
       contentClassName="min-h-161.5 grid-cols-[minmax(0,1.28fr)_minmax(0,0.8fr)] items-stretch gap-8.75 max-[1101px]:min-h-152.5 max-[1101px]:grid-cols-[minmax(0,1.35fr)_minmax(0,0.75fr)] max-[1101px]:gap-2.5 max-[800px]:min-h-0 max-[800px]:grid-cols-1 max-[800px]:gap-0"
     >
       <div className="z-2 flex flex-col justify-center pt-18.5 pb-12 max-[800px]:pt-13.5 max-[800px]:pb-6 max-[481px]:pt-10.5">
