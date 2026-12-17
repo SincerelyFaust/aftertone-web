@@ -42,9 +42,19 @@ export const screenshots = [
     description: "Make Aftertone yours with your preferred theme and language.",
   },
   {
+    id: "cache",
+    title: "Cache",
+    description: "Manage downloaded lyrics and cached search results.",
+  },
+  {
     id: "backup-restore",
     title: "Backup",
     description: "Keep your personal library safe with backup and restore.",
+  },
+  {
+    id: "backup-file",
+    title: "Backup file",
+    description: "Review your selected backup file before restoring your library.",
   },
   {
     id: "about",
