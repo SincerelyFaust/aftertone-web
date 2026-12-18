@@ -8,6 +8,7 @@ import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ArrowUpRightIcon } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
+import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package";
 import { toast } from "sonner";
 
 import { ActionAnchor } from "@/components/ui/action-link";
@@ -15,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { CountUp } from "@/components/ui/count-up";
 import { LoadingContent } from "@/components/ui/loading-content";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
+import { EmptyStateArt } from "@/components/ui/state-art";
+import { EmptySection, StateView } from "@/components/ui/state-view";
 import { StatusMessage } from "@/components/ui/status-message";
 
 import { ReleaseNotes } from "@/features/downloads/components/release-notes";
@@ -237,7 +240,7 @@ function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
           ))}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No uploaded files for this release.</p>
+        <EmptySection icon={<FileIcon />} message="No uploaded files for this release." />
       )}
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
         <a href={sourceArchivePath(release.tag, "zip")} className="hover:text-primary">
@@ -308,7 +311,11 @@ export function ReleaseHistory() {
               />
             )}
             {releases.length === 0 ? (
-              <p className="mt-8 text-muted-foreground">No releases have been published yet.</p>
+              <StateView
+                artwork={<EmptyStateArt icon={<PackageIcon />} />}
+                title="No releases have been published yet."
+                className="mt-8"
+              />
             ) : (
               <div className="mt-8 flex flex-col items-stretch gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
                 <ReleaseVersions releases={releases} latestReleaseId={data.latestReleaseId} />

@@ -1,6 +1,10 @@
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+
 import { pageShellClassName } from "@/components/layout/page-shell";
-import { SectionEyebrow } from "@/components/layout/section-heading";
-import { ActionLink, actionVariants } from "@/components/ui/action-link";
+import { ActionLink } from "@/components/ui/action-link";
+import { EmptyStateArt, ErrorStateArt } from "@/components/ui/state-art";
+import { StateRetryButton } from "@/components/ui/state-retry-button";
+import { StateView } from "@/components/ui/state-view";
 
 import { routes } from "@/config/routes";
 
@@ -12,30 +16,31 @@ export type ErrorPageProps = Readonly<{
 }>;
 
 type ErrorContentProps = Readonly<{
-  eyebrow: string;
   heading: string;
   description: string;
+  notFound?: boolean;
   onRetry?: () => void;
 }>;
 
-export function ErrorContent({ eyebrow, heading, description, onRetry }: ErrorContentProps) {
+export function ErrorContent({
+  heading,
+  description,
+  notFound = false,
+  onRetry,
+}: ErrorContentProps) {
   return (
-    <section className={cn(pageShellClassName, "min-h-[60vh] py-27.5")}>
-      <SectionEyebrow>{eyebrow}</SectionEyebrow>
-      <h1 className="mt-4 text-[clamp(36px,6vw,66px)] font-bold tracking-[-0.06em]">{heading}</h1>
-      <p className="mt-4 text-muted-foreground">{description}</p>
-      <div className="mt-7.5 flex flex-wrap items-center gap-x-5.5 gap-y-4.5 max-[481px]:mt-5.75 max-[481px]:gap-3.75">
-        <ActionLink href={routes.home}>Back to home</ActionLink>
-        {onRetry && (
-          <button
-            type="button"
-            className={actionVariants({ variant: "outline" })}
-            onClick={onRetry}
-          >
-            Try again
-          </button>
-        )}
-      </div>
+    <section className={cn(pageShellClassName, "grid min-h-[60vh] place-items-center py-12")}>
+      <StateView
+        artwork={notFound ? <EmptyStateArt icon={<MagnifyingGlassIcon />} /> : <ErrorStateArt />}
+        headingAs="h1"
+        title={heading}
+        description={description}
+      >
+        {onRetry && <StateRetryButton onRetry={onRetry} />}
+        <ActionLink href={routes.home} variant={onRetry ? "outline" : "primary"}>
+          Back to home
+        </ActionLink>
+      </StateView>
     </section>
   );
 }

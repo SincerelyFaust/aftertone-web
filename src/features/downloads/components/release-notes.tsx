@@ -1,5 +1,8 @@
+import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
 import Markdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+import { EmptySection } from "@/components/ui/state-view";
 
 import {
   redirectRoutes,
@@ -56,7 +59,7 @@ function resolveMarkdownUrl(value: string, releases: readonly Release[]): string
 
 export function ReleaseNotes({ release, releases }: ReleaseNotesProps) {
   if (!release.body.trim()) {
-    return <p className="text-sm text-muted-foreground">No release notes were provided.</p>;
+    return <EmptySection icon={<FileTextIcon />} message="No release notes were provided." />;
   }
 
   return (

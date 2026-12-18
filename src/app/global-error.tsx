@@ -16,7 +16,6 @@ export default function GlobalErrorPage({ reset }: ErrorPageProps) {
         <ThemeProvider>
           <main id="main-content" tabIndex={-1} className="flex-1">
             <ErrorContent
-              eyebrow="Aftertone"
               heading="Something went wrong."
               description="Aftertone couldn't load."
               onRetry={reset}
