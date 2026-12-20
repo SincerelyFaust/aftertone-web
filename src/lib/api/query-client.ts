@@ -7,6 +7,8 @@ function makeQueryClient(): QueryClient {
     defaultOptions: {
       queries: {
         staleTime: 60_000,
+        networkMode: "always",
+        refetchOnReconnect: true,
         retry: shouldRetryApiRequest,
         throwOnError: false,
       },

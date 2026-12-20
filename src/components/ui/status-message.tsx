@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
 import { ErrorStateArt } from "@/components/ui/state-art";
 import { StateRetryButton } from "@/components/ui/state-retry-button";
 import { StateView } from "@/components/ui/state-view";
@@ -14,7 +13,8 @@ type StatusMessageProps = Readonly<{
   description?: string;
   compact?: boolean;
   className?: string;
-  onRetry: () => void;
+  onRetry: () => void | Promise<unknown>;
+  retrying?: boolean;
   retryLabel?: string;
   children?: ReactNode;
 }>;
@@ -25,6 +25,7 @@ export function StatusMessage({
   compact = false,
   className,
   onRetry,
+  retrying = false,
   retryLabel = "Try again",
   children,
 }: StatusMessageProps) {
@@ -38,15 +39,9 @@ export function StatusMessage({
       >
         <p role="status">{title}</p>
         <span aria-hidden="true">·</span>
-        <Button
-          type="button"
-          variant="link"
-          className="h-auto rounded-sm p-0 underline"
-          onClick={onRetry}
-        >
-          {retryLabel}
-        </Button>
+        <StateRetryButton compact onRetry={onRetry} label={retryLabel} retrying={retrying} />
         {children}
+        {description && <p className="basis-full leading-relaxed">{description}</p>}
       </div>
     );
   }
@@ -58,7 +53,7 @@ export function StatusMessage({
       description={description}
       className={className}
     >
-      <StateRetryButton onRetry={onRetry} label={retryLabel} />
+      <StateRetryButton onRetry={onRetry} label={retryLabel} retrying={retrying} />
       {children}
     </StateView>
   );

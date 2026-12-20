@@ -4,6 +4,9 @@ import { EmptyStateArt } from "@/components/ui/state-art";
 
 import { cn } from "@/lib/utils";
 
+/** Shared shape and sizing for adjacent actions in full error and empty states. */
+export const stateActionClassName = "min-h-12 gap-2 rounded-[13px] px-5 text-sm font-bold";
+
 type StateViewProps = Readonly<{
   artwork: ReactNode;
   title: string;

@@ -5,11 +5,12 @@ import { StatusMessage } from "@/components/ui/status-message";
 
 import { useDownloadCounts } from "@/features/home/hooks/useDownloadCounts";
 
+import { apiErrorMessage } from "@/lib/api/api-error";
+
 import type { DownloadPlatformId } from "@/services/downloads/types";
 
 export function DownloadCountsSummary() {
-  const { data: counts, isPending, isError, isFetching, refetch } = useDownloadCounts();
-  const loading = !counts && (isPending || isFetching);
+  const { data: counts, loading, error, isFetching, refetch } = useDownloadCounts();
   const total = counts ? counts.android + counts.ios : loading ? undefined : null;
   const updatedLabel = counts
     ? `Last updated ${new Date(counts.updatedAt).toLocaleString()}`
@@ -27,12 +28,14 @@ export function DownloadCountsSummary() {
       </span>
       <span className="mt-2.25 text-lg/normal font-semibold">Total downloads</span>
       <p className="mt-1.75 text-xs/normal text-muted-foreground">Across all versions</p>
-      {!loading && !isFetching && isError && (
+      {(error || counts?.stale) && (
         <StatusMessage
           className="mt-3"
           title={counts ? "Showing last available counts" : "Counts unavailable"}
+          description={error ? apiErrorMessage(error) : undefined}
           compact
-          onRetry={() => void refetch()}
+          retrying={isFetching}
+          onRetry={refetch}
           retryLabel={counts ? "Refresh" : "Try again"}
         />
       )}
@@ -45,8 +48,7 @@ type PlatformDownloadCountProps = {
 };
 
 export function PlatformDownloadCount({ platform }: PlatformDownloadCountProps) {
-  const { data: counts, isPending, isFetching } = useDownloadCounts();
-  const loading = !counts && (isPending || isFetching);
+  const { data: counts, loading } = useDownloadCounts();
 
   const count = counts ? counts[platform] : loading ? undefined : null;
 

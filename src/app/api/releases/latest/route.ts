@@ -2,6 +2,7 @@ import { downloadCountsCache } from "@/services/downloads/constants";
 import {
   getReleaseHistory,
   releaseRetryAfterSeconds,
+  releaseUnavailableReason,
 } from "@/services/downloads/github-releases.server";
 import {
   type DownloadsError,
@@ -33,7 +34,10 @@ export async function GET(): Promise<Response> {
     });
   } catch {
     return Response.json(
-      { error: "Latest release is temporarily unavailable" } satisfies DownloadsError,
+      {
+        error: "Latest release is temporarily unavailable",
+        reason: releaseUnavailableReason(),
+      } satisfies DownloadsError,
       {
         status: 503,
         headers: {

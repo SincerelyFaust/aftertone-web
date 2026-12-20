@@ -2,6 +2,8 @@
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
+import { useQueryFeedback } from "@/lib/api/use-query-feedback";
+
 import { fetchDownloadCounts } from "@/services/downloads/client";
 import { type DownloadsQueryKey, downloadCountsCache } from "@/services/downloads/constants";
 
@@ -14,5 +16,6 @@ function downloadCountsQueryOptions() {
 }
 
 export function useDownloadCounts() {
-  return useQuery(downloadCountsQueryOptions());
+  const query = useQuery(downloadCountsQueryOptions());
+  return useQueryFeedback(query);
 }

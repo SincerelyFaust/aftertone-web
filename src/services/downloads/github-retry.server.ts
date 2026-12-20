@@ -1,3 +1,4 @@
+import type { ApiFailureReason } from "../../lib/api/api-error.ts";
 import { downloadCountsCache } from "./constants.ts";
 
 type GitHubRateLimit = Readonly<{
@@ -7,7 +8,8 @@ type GitHubRateLimit = Readonly<{
   retryAfter?: number;
 }>;
 
-type GitHubFailure = GitHubRateLimit & Readonly<{ status?: number; type: string }>;
+type GitHubFailure = GitHubRateLimit &
+  Readonly<{ status?: number; type: string; rateLimited: boolean }>;
 
 function numericHeader(value: unknown): number | undefined {
   if (typeof value !== "string" && typeof value !== "number") return undefined;
@@ -47,18 +49,36 @@ export function describeGitHubFailure(error: unknown, now = Date.now()): GitHubF
       : "headers" in failure
         ? failure.headers
         : undefined;
+  const status =
+    "status" in failure && typeof failure.status === "number" ? failure.status : undefined;
+  const rateLimit = readRateLimit(
+    headers instanceof Headers
+      ? Object.fromEntries(headers)
+      : headers && typeof headers === "object"
+        ? Object.fromEntries(Object.entries(headers))
+        : {},
+    now,
+  );
+  const rateLimited =
+    status === 429 ||
+    (status === 403 &&
+      (rateLimit.rateRemaining === 0 ||
+        rateLimit.retryAfter !== undefined ||
+        (error instanceof Error && /rate limit/i.test(error.message))));
   return {
-    status: "status" in failure && typeof failure.status === "number" ? failure.status : undefined,
+    status,
     type: error instanceof Error ? error.name : "UnknownError",
-    ...readRateLimit(
-      headers instanceof Headers
-        ? Object.fromEntries(headers)
-        : headers && typeof headers === "object"
-          ? Object.fromEntries(Object.entries(headers))
-          : {},
-      now,
-    ),
+    rateLimited,
+    ...rateLimit,
   };
+}
+
+export function githubFailureReason(failure: GitHubFailure): ApiFailureReason {
+  if (failure.rateLimited) return "rate-limited";
+  if (failure.type === "TimeoutError" || failure.status === 408 || failure.status === 504) {
+    return "timeout";
+  }
+  return "service-unavailable";
 }
 
 export function githubRetryDelay(

@@ -5,8 +5,7 @@ import { CountUp } from "@/components/ui/count-up";
 import { useReleaseHistory } from "@/features/downloads/hooks/useReleaseHistory";
 
 export function ReleaseSummary() {
-  const { data, isPending, isFetching } = useReleaseHistory();
-  const loading = !data && (isPending || isFetching);
+  const { data, loading } = useReleaseHistory();
 
   const downloads = data ? data.counts.android + data.counts.ios : loading ? undefined : null;
   const releases = data ? data.releases.length : loading ? undefined : null;

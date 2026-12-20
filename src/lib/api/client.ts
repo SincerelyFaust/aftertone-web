@@ -1,7 +1,7 @@
 import ky, { HTTPError, SchemaValidationError } from "ky";
 import type { z } from "zod";
 
-import { ApiError } from "./api-error.ts";
+import { ApiError, readApiFailureReason } from "./api-error.ts";
 
 const api = ky.create({
   headers: { Accept: "application/json" },
@@ -22,6 +22,7 @@ export async function fetchJson<T>(
       throw new ApiError(`Request failed (${cause.response.status})`, {
         kind: "http",
         status: cause.response.status,
+        reason: readApiFailureReason(cause.data),
         cause,
       });
     }

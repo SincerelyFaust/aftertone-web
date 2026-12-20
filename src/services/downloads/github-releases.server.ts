@@ -1,8 +1,14 @@
 import { Octokit } from "@octokit/rest";
 import { z } from "zod";
 
+import type { ApiFailureReason } from "../../lib/api/api-error.ts";
 import { downloadCountsCache } from "./constants.ts";
-import { describeGitHubFailure, githubRateLimit, githubRetryDelay } from "./github-retry.server.ts";
+import {
+  describeGitHubFailure,
+  githubFailureReason,
+  githubRateLimit,
+  githubRetryDelay,
+} from "./github-retry.server.ts";
 import {
   type Release,
   type ReleaseAsset,
@@ -43,6 +49,11 @@ type ReleaseSnapshot = Omit<ReleaseHistory, "stale">;
 let cachedHistory: ReleaseSnapshot | undefined;
 let refreshAfter = 0;
 let consecutiveFailures = 0;
+let unavailableReason: ApiFailureReason = "service-unavailable";
+
+export function releaseUnavailableReason(): ApiFailureReason {
+  return unavailableReason;
+}
 
 export function releaseRetryAfterSeconds(): number {
   return Math.max(downloadCountsCache.retrySeconds, Math.ceil((refreshAfter - Date.now()) / 1000));
@@ -72,9 +83,8 @@ function toRelease(release: GitHubRelease): Release | undefined {
   };
 }
 
-async function fetchReleaseHistory(): Promise<ReleaseSnapshot> {
+async function fetchReleaseHistory(signal: AbortSignal): Promise<ReleaseSnapshot> {
   const releases = new Map<number, Release>();
-  const signal = AbortSignal.timeout(8000);
   const token = process.env.GITHUB_RELEASES_TOKEN?.trim() || undefined;
   let rateLimit: ReturnType<typeof githubRateLimit> | undefined;
   const octokit = new Octokit({
@@ -152,10 +162,12 @@ export async function getReleaseHistory(): Promise<ReleaseHistory> {
 
   const previousHistory = cachedHistory;
   const previousRefreshAfter = refreshAfter;
+  const signal = AbortSignal.timeout(8000);
   try {
-    const history = await fetchReleaseHistory();
+    const history = await fetchReleaseHistory(signal);
     cachedHistory = history;
     consecutiveFailures = 0;
+    unavailableReason = "service-unavailable";
     refreshAfter = Date.now() + cacheDuration;
     return { ...history, stale: false };
   } catch (error) {
@@ -164,11 +176,17 @@ export async function getReleaseHistory(): Promise<ReleaseHistory> {
     if (cachedHistory && cachedHistory !== previousHistory) {
       return { ...cachedHistory, stale: false };
     }
-    const failure = describeGitHubFailure(error);
+    // Octokit can wrap a timed-out fetch in a generic request error.
+    const failure = describeGitHubFailure(signal.aborted ? signal.reason : error);
     // Concurrent failures from the same refresh window count as one attempt.
-    if (refreshAfter === previousRefreshAfter) consecutiveFailures += 1;
+    const firstFailureInWindow = refreshAfter === previousRefreshAfter;
+    if (firstFailureInWindow) consecutiveFailures += 1;
     const delay = githubRetryDelay(failure, consecutiveFailures);
     refreshAfter = Math.max(refreshAfter, Date.now() + delay);
+    // Keep an explicit rate limit from being obscured by a concurrent failure.
+    if (firstFailureInWindow || unavailableReason !== "rate-limited") {
+      unavailableReason = githubFailureReason(failure);
+    }
     // Log only diagnostic metadata, never the error object or request headers.
     // eslint-disable-next-line no-console -- server-side operational diagnostics
     console.warn("GitHub release refresh failed", {

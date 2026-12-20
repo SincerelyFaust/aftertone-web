@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { releaseAssetPathPrefix } from "@/config/routes";
 
+import type { ApiFailureReason } from "@/lib/api/api-error";
+
 export const nonnegativeIntegerSchema = z.int().nonnegative();
 export const dateStringSchema = z.string().refine((value) => Number.isFinite(Date.parse(value)));
 export const assetDownloadUrlSchema = z.string().refine((value) => {
@@ -23,6 +25,7 @@ export const downloadCountsSchema = z
     android: nonnegativeIntegerSchema,
     ios: nonnegativeIntegerSchema,
     updatedAt: dateStringSchema,
+    stale: z.boolean().optional(),
   })
   .refine(({ android, ios }) => Number.isSafeInteger(android + ios));
 
@@ -70,4 +73,4 @@ export type Release = z.infer<typeof releaseSchema>;
 export type ReleaseHistory = z.infer<typeof releaseHistorySchema>;
 export type LatestRelease = z.infer<typeof latestReleaseSchema>;
 export type DownloadPlatformId = "android" | "ios";
-export type DownloadsError = { error: string };
+export type DownloadsError = { error: string; reason: ApiFailureReason };

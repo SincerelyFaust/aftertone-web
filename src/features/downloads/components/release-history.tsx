@@ -17,7 +17,7 @@ import { CountUp } from "@/components/ui/count-up";
 import { LoadingContent } from "@/components/ui/loading-content";
 import { Skeleton, SkeletonBlock } from "@/components/ui/skeleton";
 import { EmptyStateArt } from "@/components/ui/state-art";
-import { EmptySection, StateView } from "@/components/ui/state-view";
+import { EmptySection, StateView, stateActionClassName } from "@/components/ui/state-view";
 import { StatusMessage } from "@/components/ui/status-message";
 
 import { ReleaseNotes } from "@/features/downloads/components/release-notes";
@@ -25,6 +25,8 @@ import { ReleaseVersions } from "@/features/downloads/components/release-version
 import { useReleaseHistory } from "@/features/downloads/hooks/useReleaseHistory";
 
 import { redirectRoutes, releaseAssetPath, sourceArchivePath } from "@/config/routes";
+
+import { apiErrorMessage } from "@/lib/api/api-error";
 
 import type { Release, ReleaseAsset } from "@/services/downloads/types";
 
@@ -255,8 +257,7 @@ function ReleaseEntry({ release, releases, latest }: ReleaseEntryProps) {
 }
 
 export function ReleaseHistory() {
-  const { data, isPending, isError, isFetching, refetch } = useReleaseHistory();
-  const loading = !data && (isPending || isFetching);
+  const { data, loading, error, isFetching, refetch } = useReleaseHistory();
   const initialAnchorHandled = useRef(false);
 
   // Release anchors are rendered after the query resolves, not during the initial page load.
@@ -289,24 +290,28 @@ export function ReleaseHistory() {
           <StatusMessage
             className="mt-8"
             title="Couldn't load releases"
-            description="Something went wrong while loading the release history."
-            onRetry={() => void refetch()}
+            description={apiErrorMessage(error)}
+            retrying={isFetching}
+            onRetry={refetch}
           >
-            <a
+            <ActionAnchor
               href={redirectRoutes.repositoryReleases}
-              className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+              variant="outline"
+              className={stateActionClassName}
             >
-              View on GitHub <ArrowUpRightIcon size={14} aria-hidden="true" />
-            </a>
+              View on GitHub <ArrowUpRightIcon size={18} aria-hidden="true" />
+            </ActionAnchor>
           </StatusMessage>
         ) : (
           <>
-            {!isFetching && (data.stale || isError) && (
+            {(data.stale || error) && (
               <StatusMessage
                 className="mt-4"
                 title="Showing last available releases"
+                description={error ? apiErrorMessage(error) : undefined}
                 compact
-                onRetry={() => void refetch()}
+                retrying={isFetching}
+                onRetry={refetch}
                 retryLabel="Refresh"
               />
             )}

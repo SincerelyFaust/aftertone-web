@@ -2,6 +2,7 @@ import { downloadCountsCache } from "@/services/downloads/constants";
 import {
   getReleaseHistory,
   releaseRetryAfterSeconds,
+  releaseUnavailableReason,
 } from "@/services/downloads/github-releases.server";
 import type { DownloadsError } from "@/services/downloads/types";
 
@@ -20,7 +21,10 @@ export async function GET(): Promise<Response> {
     });
   } catch {
     return Response.json(
-      { error: "Release history is temporarily unavailable" } satisfies DownloadsError,
+      {
+        error: "Release history is temporarily unavailable",
+        reason: releaseUnavailableReason(),
+      } satisfies DownloadsError,
       {
         status: 503,
         headers: {

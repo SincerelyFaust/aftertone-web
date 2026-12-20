@@ -4,7 +4,7 @@ import { pageShellClassName } from "@/components/layout/page-shell";
 import { ActionLink } from "@/components/ui/action-link";
 import { EmptyStateArt, ErrorStateArt } from "@/components/ui/state-art";
 import { StateRetryButton } from "@/components/ui/state-retry-button";
-import { StateView } from "@/components/ui/state-view";
+import { StateView, stateActionClassName } from "@/components/ui/state-view";
 
 import { routes } from "@/config/routes";
 
@@ -37,7 +37,11 @@ export function ErrorContent({
         description={description}
       >
         {onRetry && <StateRetryButton onRetry={onRetry} />}
-        <ActionLink href={routes.home} variant={onRetry ? "outline" : "primary"}>
+        <ActionLink
+          href={routes.home}
+          variant={onRetry ? "outline" : "primary"}
+          className={stateActionClassName}
+        >
           Back to home
         </ActionLink>
       </StateView>
