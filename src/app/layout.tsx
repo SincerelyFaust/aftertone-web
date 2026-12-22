@@ -13,6 +13,8 @@ import { site } from "@/config/site";
 
 import { siteMetadata } from "@/lib/seo";
 
+import { fontVariables } from "./fonts";
+
 import "./globals.css";
 
 export const metadata: Metadata = siteMetadata;
@@ -21,7 +23,7 @@ type RootLayoutProps = Readonly<{ children: ReactNode }>;
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang={site.language} suppressHydrationWarning>
+    <html lang={site.language} className={fontVariables} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
         <ThemeProvider>
           <a

@@ -12,7 +12,7 @@ const config: KnipConfig = {
   ],
   project: ["src/**/*.{ts,tsx}", "*.{ts,mts,mjs}"],
   // These Next.js module specifiers are provided by vinext, not an installed Next.js runtime.
-  ignoreUnresolved: ["next", "next/image", "next/link"],
+  ignoreUnresolved: ["next", "next/image", "next/link", "next/font/google"],
   // shadcn supplies the Tailwind CSS preset; next is a virtual module namespace.
   ignoreDependencies: ["shadcn", "next"],
 };
