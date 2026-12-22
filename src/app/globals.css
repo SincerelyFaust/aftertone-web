@@ -159,6 +159,7 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    font-size-adjust: 0.52;
   }
 
   ::selection {
